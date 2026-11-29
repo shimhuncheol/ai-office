@@ -44,70 +44,40 @@ header{display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff
 .notice.show{display:block}
 .notice.err{background:#ffe3e3;border-color:#fa5252}
 
-/* ===== 가상 공간 ===== */
-.stage{margin-top:16px;border:3px solid var(--line);border-radius:12px;box-shadow:0 5px 0 var(--line);background:#cfc3ac;
-  position:relative;overflow:hidden;outline:none}
+/* ===== 3D 가상 공간 ===== */
+.stage{margin-top:16px;border:3px solid var(--line);border-radius:12px;box-shadow:0 5px 0 var(--line);background:#2c2745;
+  position:relative;overflow:hidden;outline:none;height:560px;user-select:none;-webkit-user-select:none}
 .stage:focus-visible{box-shadow:0 5px 0 var(--line),0 0 0 4px #ffd43b}
-.map{position:absolute;left:0;top:0;width:1280px;height:600px;transform-origin:0 0;
-  background:repeating-linear-gradient(45deg,#c8bba2 0 10px,#c3b59b 10px 20px)}
-.room{position:absolute;border:5px solid #4a4160;border-radius:4px;background:var(--fl)}
-.room.wood{--fl:repeating-linear-gradient(90deg,#e9d6b4 0 30px,#e1cba6 30px 32px)}
-.room.carpet{--fl:radial-gradient(#c9d6f0 1.2px,transparent 1.3px) 0 0/10px 10px,#dbe4f6}
-.room.tile{--fl:linear-gradient(90deg,#0000 47px,#cbd9c4 47px) 0 0/49px 49px,linear-gradient(#0000 47px,#cbd9c4 47px) 0 0/49px 49px,#e5efe0}
-.room.boss{--fl:repeating-linear-gradient(90deg,#d9b98a 0 30px,#cfac7a 30px 32px)}
-.corridor{position:absolute;background:repeating-linear-gradient(90deg,#efe9dc 0 40px,#e6dfcf 40px 42px);border-top:3px solid #d8cfbc;border-bottom:3px solid #d8cfbc}
-.door{position:absolute;width:52px;height:13px;background:#efe9dc}
-.sign{position:absolute;font-family:var(--pixel);font-size:14px;font-weight:700;background:#fff;border:3px solid var(--line);
-  border-radius:5px;padding:2px 8px;white-space:nowrap;z-index:2;box-shadow:0 2px 0 var(--line)}
-.sign i{font-style:normal;display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--c);margin-right:5px;border:1px solid var(--line)}
-.obj{position:absolute;pointer-events:none}
-.desk{background:#a0703f;border:3px solid #5c3d1e;border-radius:3px;box-shadow:inset 0 5px 0 #b98550}
-.desk.dark{background:#6b4423;border-color:#3d2511;box-shadow:inset 0 5px 0 #84552d}
-.laptop{width:30px;height:20px;background:#3a3550;border:2px solid #1d1a2c;border-radius:3px 3px 0 0;overflow:hidden}
-.laptop:before{content:"";position:absolute;inset:3px;background:#5c577a}
-.laptop.on:before{background:repeating-linear-gradient(#9be3ff 0 2px,#4dabf7 2px 4px);background-size:100% 8px;animation:scroll 1s linear infinite}
-@keyframes scroll{to{background-position:0 8px}}
-.emoji{font-size:22px;line-height:1}
-.table{border-radius:50%;background:#c9a26b;border:4px solid #6e5330;box-shadow:inset 0 6px 0 #d9b37c}
-.sofa{background:#e8590c;border:3px solid #7a2e06;border-radius:8px 8px 4px 4px;box-shadow:inset 0 -10px 0 #d9480f}
-.rug{border-radius:10px;background:repeating-linear-gradient(90deg,#f8c8d4 0 12px,#f3b3c4 12px 24px);border:3px solid #c2557a;opacity:.85}
-.board-w{background:#fff;border:3px solid #6c6a7a;border-radius:3px;display:flex;gap:6px;padding:4px 8px;align-items:center;justify-content:center}
-.board-w div{text-align:center;font-size:10px;color:var(--ink2);line-height:1.1}
-.board-w b{display:block;font-family:var(--pixel);font-size:16px;color:var(--ink)}
-.mailbox{width:34px;height:30px;background:#e03131;border:3px solid #7a1414;border-radius:12px 12px 3px 3px}
-.mailbox span{position:absolute;right:-12px;top:-12px;background:#ffd43b;border:2px solid var(--line);border-radius:10px;font-family:var(--pixel);font-size:11px;padding:0 5px;font-weight:700}
-.shelf{background:#8d6e4a;border:3px solid #5c3d1e;display:flex;gap:2px;padding:3px;align-items:flex-end}
-.shelf i{display:block;width:6px;background:var(--b);border:1px solid #0003}
-
-/* 캐릭터 */
-.ch{position:absolute;left:0;top:0;width:36px;height:45px;will-change:transform;cursor:pointer}
-.ch .body{position:absolute;inset:0}
-.ch svg{width:36px;height:45px;display:block;image-rendering:pixelated;overflow:visible}
-.ch.flip svg{transform:scaleX(-1)}
-.ch .shadow{position:absolute;left:5px;bottom:-4px;width:26px;height:7px;border-radius:50%;background:#0003;z-index:-1}
-.ch .tag{position:absolute;top:47px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;white-space:nowrap;
-  background:#ffffffd9;border-radius:6px;padding:0 5px;color:var(--ink)}
-.ch.me .tag{background:#ffd43b}
-.ch .bub{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid var(--line);border-radius:9px;
-  padding:3px 8px;font-size:12px;font-weight:700;white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 0 var(--line)}
-.ch .bub:empty{display:none}
-.ch .bub.pop{animation:pop .35s ease-out}
-.ch .bub.alert{background:#ffe3ec;border-color:var(--wait)}
-.ch .bub.visit{background:#fff3bf}
-@keyframes pop{0%{transform:translateX(-50%) scale(.5);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
-.ch.walking .body{animation:bob .32s steps(2) infinite}
-.ch.walking .ll{animation:legs .32s steps(2) infinite}
-.ch.walking .lr{animation:legs .32s steps(2) infinite reverse}
-@keyframes bob{50%{transform:translateY(-2px)}}
-@keyframes legs{0%{transform:translateY(0)}50%{transform:translateY(-1px)}}
-.ch.typing .body{animation:type .45s steps(2) infinite}
-@keyframes type{50%{transform:translateY(1px)}}
-.ch.near .tag{outline:2px solid #ffd43b}
-.hint{position:absolute;left:12px;bottom:10px;background:#2c2745e6;color:#fff;font-size:12.5px;padding:6px 10px;border-radius:8px;z-index:9999;pointer-events:none}
-.hint kbd{background:#ffd43b;color:var(--ink);border-radius:4px;padding:0 5px;font-family:var(--pixel);font-size:11px}
-.talk{position:absolute;right:12px;bottom:10px;background:#ffd43b;color:var(--ink);font-weight:800;font-size:13px;padding:7px 12px;border-radius:8px;
-  border:2px solid var(--line);z-index:9999;display:none;box-shadow:0 2px 0 var(--line)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer}
+.ov{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:3px;will-change:transform}
+.lbl .bub{background:#fff;border:2px solid var(--line);border-radius:3px;padding:3px 7px;font-size:12px;font-weight:700;white-space:nowrap;
+  max-width:190px;overflow:hidden;text-overflow:ellipsis;box-shadow:2px 2px 0 var(--line);position:relative}
+.lbl .bub:empty{display:none}
+.lbl .bub.pop{animation:pop .3s steps(3)}
+.lbl .bub.alert{background:#ffe3ec;border-color:var(--wait)}
+.lbl .bub.visit{background:#fff3bf}
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.lbl .tag{font-family:var(--pixel);font-size:11px;font-weight:700;background:#2c2745d9;color:#fff;padding:1px 6px;border-radius:2px;white-space:nowrap}
+.lbl.me .tag{background:#ffd43b;color:var(--ink)}
+.lbl.near .tag{outline:2px solid #ffd43b}
+.sign3d{position:absolute;left:0;top:0;font-family:var(--pixel);font-size:12.5px;font-weight:700;background:#fffaf0;border:2px solid var(--line);
+  padding:1px 7px;white-space:nowrap;box-shadow:2px 2px 0 var(--line);pointer-events:auto;cursor:pointer}
+.sign3d i{font-style:normal;display:inline-block;width:8px;height:8px;background:var(--c);margin-right:5px;border:1px solid var(--line)}
+.wall3d{position:absolute;left:0;top:0;display:flex;gap:8px;background:#fff;border:3px solid #6c6a7a;padding:3px 9px;box-shadow:2px 2px 0 #0004}
+.wall3d div{text-align:center;font-size:10px;color:var(--ink2);line-height:1.1}
+.wall3d b{display:block;font-family:var(--pixel);font-size:15px;color:var(--ink)}
+.mail3d{position:absolute;left:0;top:0;background:#ffd43b;border:2px solid var(--line);font-family:var(--pixel);font-size:11px;font-weight:700;padding:0 5px}
+.hint{position:absolute;left:10px;bottom:10px;background:#2c2745e6;color:#fff;font-size:12px;padding:6px 10px;border-radius:4px;pointer-events:none;line-height:1.5}
+.hint kbd{background:#ffd43b;color:var(--ink);border-radius:2px;padding:0 4px;font-family:var(--pixel);font-size:10.5px}
+.talk{position:absolute;right:10px;bottom:10px;background:#ffd43b;color:var(--ink);font-weight:800;font-size:13px;padding:7px 12px;border-radius:4px;
+  border:2px solid var(--line);display:none;box-shadow:2px 2px 0 var(--line);pointer-events:auto;cursor:pointer}
 .talk.show{display:block}
+.camctl{position:absolute;right:10px;top:10px;display:flex;gap:5px;pointer-events:auto}
+.camctl button{font-family:var(--pixel);font-size:13px;min-width:34px;height:32px;border:2px solid var(--line);background:#fffaf0;box-shadow:2px 2px 0 var(--line);border-radius:3px;padding:0 7px}
+.camctl button.on{background:#ffd43b}
+.camctl button:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--line)}
+.loading3d{position:absolute;inset:0;display:grid;place-items:center;color:#fff8e7;font-family:var(--pixel);font-size:16px;text-align:center;line-height:1.7}
 
 /* 아래쪽 */
 .lower{display:grid;grid-template-columns:1fr 330px;gap:16px;margin-top:18px}
@@ -188,9 +158,19 @@ pre.view{white-space:pre-wrap;background:#fff;border:2px solid #e6dfcf;border-ra
   </header>
   <div class="notice" id="notice"></div>
 
-  <section class="stage" id="stage" tabindex="0" aria-label="가상 사무실. 방향키로 대표 캐릭터를 움직일 수 있습니다.">
-    <div class="map" id="map"></div>
-    <div class="hint" id="hint"><kbd>←↑↓→</kbd>·<kbd>WASD</kbd> 이동 · 바닥 클릭 이동 · 직원 옆에서 <kbd>Space</kbd> 말 걸기</div>
+  <section class="stage" id="stage" tabindex="0" aria-label="3D 가상 사무실. 방향키로 대표 캐릭터를 움직일 수 있습니다.">
+    <div class="loading3d" id="loading3d">🏢 사무실 짓는 중...</div>
+    <div class="ov" id="ov"></div>
+    <div class="camctl">
+      <button id="camL" title="왼쪽으로 돌리기 (Q)">⟲</button>
+      <button id="camR" title="오른쪽으로 돌리기 (E)">⟳</button>
+      <button id="camIn" title="확대">＋</button>
+      <button id="camOut" title="축소">－</button>
+      <button id="camFollow" title="내 캐릭터 따라가기 (F)">🎯</button>
+      <button id="camPix" title="픽셀 크기 바꾸기">▦ 2</button>
+      <button id="camReset" title="처음 시점 (R)">⌂</button>
+    </div>
+    <div class="hint" id="hint"><kbd>WASD</kbd>·<kbd>←↑↓→</kbd> 이동 · 바닥 클릭 이동 · 드래그·<kbd>Q</kbd><kbd>E</kbd> 회전 · 휠 확대 · 직원 옆 <kbd>Space</kbd> 말 걸기</div>
     <div class="talk" id="talk"></div>
   </section>
 
@@ -264,7 +244,8 @@ pre.view{white-space:pre-wrap;background:#fff;border:2px solid #e6dfcf;border-ra
       <li><b>집(작업 컴퓨터)</b> — <code>📂 내 폴더 연결</code>로 AI오피스 폴더를 고르면 2~3초마다 실시간으로 반영돼요. (크롬·엣지)</li>
       <li><b>직장·다른 곳</b> — <code>🔗 GitHub 연결</code>에 업무 저장소와 토큰을 넣으면 진행 상황을 보고 지시서를 넣을 수 있어요. (약 20초마다 확인)</li>
       <li><b>일 시키기</b> — <code>✍️ 업무 지시</code>로 지시서를 넣고 Claude Code에 <code>/work</code>. 또는 Claude Code에 바로 <code>/order 할 일</code>.</li>
-      <li><b>돌아다니기</b> — 노란 이름표가 대표님이에요. 방향키(WASD)나 바닥 클릭으로 움직이고, 직원 옆에서 <code>Space</code>를 누르면 말을 걸 수 있어요.</li>
+      <li><b>돌아다니기</b> — 노란 이름표가 대표님이에요. 방향키(WASD)나 바닥 클릭으로 움직이고, 직원 옆에서 <code>Space</code>(또는 직원 클릭)로 말을 걸 수 있어요.</li>
+      <li><b>3D 시점</b> — 드래그나 <code>Q</code>/<code>E</code>로 돌리고, 휠로 확대, <code>🎯</code>(F)는 내 캐릭터 따라가기, <code>▦</code>는 픽셀 크기(1~4), <code>⌂</code>(R)는 처음 시점이에요.</li>
       <li><b>직원들의 움직임</b> — 일할 땐 자기 책상, 쉴 땐 휴게실, 검수는 담당 부서 책상으로, 확인이 필요하면 대표실로 찾아와요. 회의(<code>/meeting</code>) 땐 회의실에 모여요.</li>
     </ol>
     <p class="small">메일 발송·게시·삭제 같은 일은 비서실장이 ‘보류’로 두고 대표님께 먼저 여쭙니다. 회사·직원 이름은 <b>office/company.json</b>에서 바꿀 수 있어요.</p>
@@ -363,7 +344,7 @@ function avatarSVG(p){
   return `<svg viewBox="0 0 12 15" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">${r}<g class="ll">${leg(2)}</g><g class="lr">${leg(8)}</g></svg>`;
 }
 
-/* ================= 지도(맵) ================= */
+/* ================= 지도(맵) — 논리 좌표(px) ================= */
 const W=1280,H=600, CY=285;      // 복도 중심선
 const ROOMS={
   ceo:{x:20,y:20,w:290,h:220,top:true,label:"대표실",fl:"boss"},
@@ -378,109 +359,248 @@ const ROOMS={
 };
 const CORR={x:20,y:240,w:1240,h:90};
 for(const [k,r] of Object.entries(ROOMS)){
-  r.id=k; r.cx=r.x+r.w/2;
-  r.doorX=r.cx;
+  r.id=k; r.cx=r.x+r.w/2; r.doorX=r.cx;
   r.doorIn=r.top?{x:r.doorX,y:r.y+r.h-22}:{x:r.doorX,y:r.y+28};
   r.doorOut={x:r.doorX,y:CY};
 }
-// 책상 위치(책상 윗변 y), 자리(발 위치)
 const DESK={};
 ["ceo","chief"].forEach(k=>{const r=ROOMS[k];DESK[k]={x:r.cx-60,y:r.y+112,w:120,h:34}});
 ["training","webapp","media","admin","qa"].forEach(k=>{const r=ROOMS[k];DESK[k]={x:r.cx-55,y:r.y+118,w:110,h:34}});
-const seatOf=k=>({x:DESK[k].x+DESK[k].w/2-12,y:DESK[k].y+12});
-const visitorOf=k=>({x:DESK[k].x+DESK[k].w/2,y:DESK[k].y+DESK[k].h+34});
-const besideOf=k=>({x:DESK[k].x+DESK[k].w+22,y:DESK[k].y+26});
-const MEET_SEATS=[{x:745,y:108},{x:805,y:103},{x:865,y:108},{x:745,y:206},{x:805,y:211},{x:865,y:206},{x:925,y:160}];
-const LOUNGE_SPOTS=[{x:1040,y:150},{x:1080,y:150},{x:1120,y:150},{x:1215,y:110},{x:1170,y:105},{x:1060,y:215},{x:1200,y:205},{x:1140,y:200}];
+const seatOf=k=>({x:DESK[k].x+DESK[k].w/2-14,y:DESK[k].y-12});          // 책상 뒤(북쪽)에 앉아 카메라 쪽을 봄
+const visitorOf=k=>({x:DESK[k].x+DESK[k].w/2,y:DESK[k].y+DESK[k].h+30});
+const besideOf=k=>({x:DESK[k].x+DESK[k].w+24,y:DESK[k].y+14});
+const TABLE={x:735,y:118,w:170,h:76};
+const SOFA={x:1020,y:112,w:130,h:30};
+const OBST=[...Object.values(DESK),TABLE,SOFA];
+const MEET_SEATS=[{x:745,y:106},{x:805,y:104},{x:865,y:106},{x:745,y:208},{x:805,y:210},{x:865,y:208},{x:930,y:156}];
+const LOUNGE_SPOTS=[{x:1040,y:158},{x:1085,y:158},{x:1130,y:158},{x:1212,y:112},{x:1172,y:108},{x:1060,y:215},{x:1205,y:205},{x:1140,y:212}];
 
 function inRect(p,r,pad=0){return p.x>=r.x+pad&&p.x<=r.x+r.w-pad&&p.y>=r.y+pad&&p.y<=r.y+r.h-pad}
-function regionOf(p){
-  for(const r of Object.values(ROOMS)) if(inRect(p,r,0)) return r.id;
-  if(inRect(p,CORR,0)) return "corridor";
-  return null;
-}
-// 걸을 수 있는 곳: 방 안쪽, 복도, 문 통로
+function regionOf(p){for(const r of Object.values(ROOMS)) if(inRect(p,r)) return r.id; if(inRect(p,CORR)) return "corridor"; return null}
 function walkable(p){
   if(p.x<CORR.x+12||p.x>CORR.x+CORR.w-12) return false;
+  for(const o of OBST) if(p.x>o.x-4&&p.x<o.x+o.w+4&&p.y>o.y-4&&p.y<o.y+o.h+4) return false;
   if(p.y>=CORR.y+14&&p.y<=CORR.y+CORR.h-6) return true;
   for(const r of Object.values(ROOMS)){
-    if(p.x>=r.x+16&&p.x<=r.x+r.w-16&&p.y>=r.y+44&&p.y<=r.y+r.h-10) return true;   // 방 안
-    if(Math.abs(p.x-r.doorX)<=22){                                                 // 문
+    if(p.x>=r.x+16&&p.x<=r.x+r.w-16&&p.y>=r.y+30&&p.y<=r.y+r.h-12) return true;
+    if(Math.abs(p.x-r.doorX)<=22){
       if(r.top&&p.y>=r.y+r.h-14&&p.y<=CORR.y+20) return true;
-      if(!r.top&&p.y>=CORR.y+CORR.h-10&&p.y<=r.y+50) return true;
+      if(!r.top&&p.y>=CORR.y+CORR.h-10&&p.y<=r.y+40) return true;
     }
   }
   return false;
 }
-function deskExit(p){
-  for(const d of Object.values(DESK)){
-    if(p.x>=d.x-6&&p.x<=d.x+d.w+6&&p.y>=d.y-8&&p.y<=d.y+d.h+6){const sx=d.x-22;return [{x:sx,y:p.y},{x:sx,y:d.y+d.h+22}]}
+function crosses(a,b,r,pad=5){const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/4);for(let i=1;i<n;i++){const t=i/n,x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;if(x>r.x-pad&&x<r.x+r.w+pad&&y>r.y-pad&&y<r.y+r.h+pad)return true}return false}
+function smooth(pts){
+  const out=[pts[0]];
+  for(let i=1;i<pts.length;i++){
+    const a=out[out.length-1], b=pts[i], r=OBST.find(o=>crosses(a,b,o));
+    if(r){const sx=(b.x>=r.x+r.w/2)?r.x+r.w+20:r.x-20; out.push({x:sx,y:a.y},{x:sx,y:b.y})}
+    out.push(b);
   }
-  return [];
+  return out.slice(1);
 }
 function route(from,to){
-  const a=regionOf(from), b=regionOf(to);
-  const pts=[...deskExit(from)];
+  const a=regionOf(from), b=regionOf(to); const pts=[{x:from.x,y:from.y}];
   if(a!==b){
     if(a&&a!=="corridor") pts.push(ROOMS[a].doorIn,ROOMS[a].doorOut); else pts.push({x:from.x,y:CY});
     if(b&&b!=="corridor") pts.push(ROOMS[b].doorOut,ROOMS[b].doorIn);
   }
-  pts.push(...deskExit(to).reverse(), to);
-  return pts.map(p=>({x:p.x,y:p.y}));
-}
-/* 맵 그리기 */
-function el(cls,css,html=""){const d=document.createElement("div");d.className=cls;Object.assign(d.style,css);d.innerHTML=html;return d}
-function px(v){return v+"px"}
-function buildMap(){
-  const map=$("#map"); map.innerHTML="";
-  map.appendChild(el("corridor",{left:px(CORR.x),top:px(CORR.y),width:px(CORR.w),height:px(CORR.h)}));
-  for(const r of Object.values(ROOMS)){
-    map.appendChild(el("room "+r.fl,{left:px(r.x),top:px(r.y),width:px(r.w),height:px(r.h)}));
-    map.appendChild(el("door",{left:px(r.doorX-26),top:px(r.top?r.y+r.h-8:r.y-5),height:"14px"}));
-    const color=staffById(r.id)?.color||(r.id==="ceo"?"#ffd43b":r.id==="meeting"?"#748ffc":"#63e6be");
-    const s=el("sign",{left:px(r.x+10),top:px(r.y+8),zIndex:3},`<i style="--c:${color}"></i>${esc(staffById(r.id)?.dept||r.label)}`);
-    s.dataset.sign=r.id; map.appendChild(s);
-  }
-  const obj=(cls,x,y,w,h,html="",z)=>{const o=el("obj "+cls,{left:px(x),top:px(y),width:w?px(w):"",height:h?px(h):"",zIndex:z??Math.round(y+(h||0))},html);map.appendChild(o);return o};
-  // 책상·노트북
-  for(const [k,d] of Object.entries(DESK)){
-    obj("desk"+(k==="ceo"?" dark":""),d.x,d.y,d.w,d.h);
-    const lap=obj("laptop",d.x+d.w-42,d.y-18,30,20,"",d.y+d.h+1); lap.dataset.lap=k;
-  }
-  const props={ceo:"🏆",chief:"📒",training:"📚",webapp:"⌨️",media:"🎬",admin:"🗂️",qa:"🔍"};
-  for(const [k,e] of Object.entries(props)){const d=DESK[k];obj("emoji",d.x+10,d.y-20,0,0,e,d.y+d.h+1)}
-  // 식물·책장
-  [[ROOMS.ceo.x+ROOMS.ceo.w-36,ROOMS.ceo.y+180],[ROOMS.chief.x+20,ROOMS.chief.y+180],[ROOMS.training.x+ROOMS.training.w-34,ROOMS.training.y+215],
-   [ROOMS.webapp.x+14,ROOMS.webapp.y+215],[ROOMS.media.x+ROOMS.media.w-34,ROOMS.media.y+215],[ROOMS.admin.x+14,ROOMS.admin.y+215],[ROOMS.qa.x+ROOMS.qa.w-34,ROOMS.qa.y+215],
-   [CORR.x+300,CORR.y+10],[CORR.x+900,CORR.y+10]].forEach(([x,y])=>obj("emoji",x,y,0,0,"🪴",y+24));
-  ["training","webapp","media","admin","qa","ceo"].forEach(k=>{const r=ROOMS[k];
-    const cols=["#e64980","#4dabf7","#ffd43b","#51cf66","#845ef7","#ff922b","#20c997"];
-    obj("shelf",r.x+r.w-64,r.y+44,50,30,cols.map((c,i)=>`<i style="--b:${c};height:${14+(i*7)%12}px"></i>`).join(""),r.y+74)});
-  // 비서실 요청함 우체통
-  const mb=obj("mailbox",ROOMS.chief.x+ROOMS.chief.w-50,ROOMS.chief.y+150,34,30,`<span id="mailCount">0</span>`); mb.style.position="absolute";
-  obj("emoji",ROOMS.chief.x+ROOMS.chief.w-50,ROOMS.chief.y+124,0,0,"📥",ROOMS.chief.y+181);
-  // 회의실
-  obj("table",735,118,170,76,"",160);
-  obj("board-w",752,46,205,46,`<div><b id="stWait">0</b>대기</div><div><b id="stRun">0</b>진행</div><div><b id="stRev">0</b>검수</div><div><b id="stDone">0</b>오늘 완료</div>`,60);
-  // 휴게실
-  obj("rug",1020,165,140,62,"",0).style.zIndex=1;
-  obj("sofa",1020,118,130,30,"",148);
-  obj("emoji",1205,62,0,0,"☕",92); obj("emoji",1160,58,0,0,"🚰",88); obj("emoji",1228,190,0,0,"🎮",215); obj("emoji",1005,190,0,0,"🍪",215);
+  pts.push(to);
+  return smooth(pts.map(p=>({x:p.x,y:p.y})));
 }
 
-/* ================= 캐릭터 ================= */
-const CH={};   // id → {el,x,y,path,speed,...}
-function makeChar(id,p,isMe=false){
-  const d=document.createElement("div"); d.className="ch"+(isMe?" me":""); d.dataset.ch=id;
-  d.innerHTML=`<div class="bub"></div><div class="body">${avatarSVG(p)}</div><div class="shadow"></div><div class="tag">${esc(p.name)}${isMe?" (나)":""}</div>`;
-  $("#map").appendChild(d);
-  const start=isMe?seatOf("ceo"):(DESK[id]?seatOf(id):{x:640,y:CY});
-  const c={id,el:d,x:start.x,y:start.y,path:[],speed:isMe?170:105,flip:false,goal:null,visit:null,msg:"",bubCls:"",wanderAt:0,isMe,state:"idle"};
-  CH[id]=c; place(c); return c;
+/* ================= 3D 엔진 (Three.js, 복셀) ================= */
+const THREE_URLS=["https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","https://unpkg.com/three@0.170.0/build/three.module.min.js"];
+const U=0.1;                         // px → 월드 단위
+let T=null;                          // THREE
+const G={ready:false,pixel:2,yaw:-0.32,yawT:-0.32,pitch:0.95,zoom:1.22,zoomT:1.22,follow:false,target:{x:64,z:30},lap:{},labels:{},signs:[]};
+const MATS={};
+function mat(c,opt={}){const k=c+JSON.stringify(opt);if(!MATS[k])MATS[k]=new T.MeshLambertMaterial({color:c,flatShading:true,...opt});return MATS[k]}
+function box(parent,w,h,d,c,x,y,z,opt={}){
+  const m=new T.Mesh(new T.BoxGeometry(w,h,d),opt.material||mat(c));
+  m.position.set(x,y+h/2,z); m.castShadow=opt.cast!==false; m.receiveShadow=true; parent.add(m); return m;
 }
-function place(c){c.el.style.transform=`translate(${c.x-18}px,${c.y-45}px)`;c.el.style.zIndex=Math.round(c.y)+2;c.el.classList.toggle("flip",c.flip)}
+function pxBox(parent,x,y,w,d,h,c,y0=0,opt){return box(parent,w*U,h,d*U,c,(x+w/2)*U,y0,(y+d/2)*U,opt)}
+function tex(kind){
+  const cv=document.createElement("canvas"); cv.width=cv.height=16; const g=cv.getContext("2d");
+  const P={wood:["#e7d2ad","#dcc49b","#cfb487"],boss:["#d4ad78","#c99f69","#b88b55"],carpet:["#d7e1f5","#c9d5ef","#b8c6e6"],tile:["#e8f1e2","#d6e5cf","#c4d8bc"],corr:["#f1ece0","#e6dfcf","#d9d0bd"]}[kind];
+  g.fillStyle=P[0];g.fillRect(0,0,16,16);
+  if(kind==="wood"||kind==="boss"){for(let i=0;i<4;i++){g.fillStyle=P[i%2?1:0];g.fillRect(0,i*4,16,4);g.fillStyle=P[2];g.fillRect(0,i*4+3,16,1);g.fillRect((i*7)%16,i*4,1,3)}}
+  else if(kind==="carpet"){g.fillStyle=P[1];for(let y=0;y<16;y+=4)for(let x=(y/4%2)*2;x<16;x+=4)g.fillRect(x,y,2,2)}
+  else{g.fillStyle=P[1];g.fillRect(0,0,8,8);g.fillRect(8,8,8,8);g.fillStyle=P[2];g.fillRect(0,15,16,1);g.fillRect(15,0,1,16)}
+  const t=new T.CanvasTexture(cv); t.magFilter=T.NearestFilter; t.minFilter=T.NearestFilter; t.wrapS=t.wrapT=T.RepeatWrapping; t.colorSpace=T.SRGBColorSpace; return t;
+}
+function floor(parent,r,kind){
+  const t=tex(kind); t.repeat.set(r.w/32,r.h/32);
+  const m=new T.Mesh(new T.BoxGeometry(r.w*U,0.3,r.h*U),new T.MeshLambertMaterial({map:t}));
+  m.position.set((r.x+r.w/2)*U,0.15,(r.y+r.h/2)*U); m.receiveShadow=true; parent.add(m);
+}
+const WALL="#5d5379", WALLTOP="#8a80a6";
+function wall(parent,x1,z1,x2,z2,h){       // px 좌표 직선 벽
+  const th=6, horiz=z1===z2;
+  const w=horiz?Math.abs(x2-x1)+th:th, d=horiz?th:Math.abs(z2-z1)+th;
+  const x=Math.min(x1,x2)-(horiz?th/2:th/2), z=Math.min(z1,z2)-(horiz?th/2:th/2);
+  pxBox(parent,x,z,w,d,h,WALL,0.3); pxBox(parent,x,z,w,d,0.12,WALLTOP,0.3+h,{cast:false});
+}
+function roomWalls(parent,r){
+  const hi=2.6, lo=0.7, mid=1.7, gap=27;
+  const north=r.y, south=r.y+r.h, west=r.x, east=r.x+r.w;
+  // 복도 쪽 벽에 문
+  const doorWall=(z,h)=>{wall(parent,west,z,r.doorX-gap,z,h);wall(parent,r.doorX+gap,z,east,z,h)};
+  if(r.top){wall(parent,west,north,east,north,hi);doorWall(south,lo)}
+  else{doorWall(north,mid);wall(parent,west,south,east,south,lo)}
+  wall(parent,west,north,west,south,r.top?mid:mid); wall(parent,east,north,east,south,mid);
+}
+function plant(parent,x,y,s=1){const g=new T.Group();box(g,.9*s,.7*s,.9*s,"#b5652b",0,0,0);box(g,1.1*s,.6*s,1.1*s,"#3f9a4a",0,.7*s,0);box(g,.7*s,.6*s,.7*s,"#5cbf5f",0,1.3*s,0);box(g,.35*s,.4*s,.35*s,"#7ed67d",.25*s,1.9*s,.1*s);g.position.set(x*U,.3,y*U);parent.add(g)}
+function shelf(parent,x,y,w){
+  pxBox(parent,x,y,w,10,2.0,"#8d6e4a",0.3);
+  const cols=["#e64980","#4dabf7","#ffd43b","#51cf66","#845ef7","#ff922b","#20c997"];
+  for(let i=0;i<Math.floor(w/8);i++) pxBox(parent,x+2+i*8,y+10,6,2,0.55+((i*5)%4)*0.12,cols[i%cols.length],1.15,{cast:false});
+  for(let i=0;i<Math.floor(w/8);i++) pxBox(parent,x+2+i*8,y+10,6,2,0.5+((i*3)%4)*0.1,cols[(i+3)%cols.length],0.45,{cast:false});
+}
+function deskSet(parent,k){
+  const d=DESK[k], dark=k==="ceo";
+  pxBox(parent,d.x,d.y,d.w,d.h,1.3,dark?"#6b4423":"#a0703f",0.3);
+  pxBox(parent,d.x-2,d.y-2,d.w+4,d.h+4,0.22,dark?"#84552d":"#c08a52",1.6);
+  // 모니터(대각선으로 놓아 화면이 보이게)
+  const g=new T.Group(); const sm=new T.MeshLambertMaterial({color:"#3a3550",emissive:"#000000",flatShading:true});
+  box(g,.3,.6,.3,"#2c2745",0,0,0); const scr=box(g,1.9,1.25,.18,null,0,.55,0,{material:sm}); box(g,2.1,.12,.3,"#2c2745",0,1.8,0);
+  const back=box(g,1.9,1.25,.12,"#2c2745",0,.55,-.15);
+  g.position.set((d.x+d.w-26)*U,1.82,(d.y+d.h/2)*U); g.rotation.y=-0.55; parent.add(g); G.lap[k]=sm;
+  // 의자(책상 뒤)
+  const s=seatOf(k); pxBox(parent,s.x-9,s.y-14,18,10,1.9,"#4a4160",0.3); pxBox(parent,s.x-9,s.y-4,18,14,0.9,"#5d5379",0.3);
+  // 소품
+  const prop={ceo:()=>{box(parent,.6,.25,.6,"#f2b705",(d.x+16)*U,1.82,(d.y+14)*U);box(parent,.3,.5,.3,"#f2b705",(d.x+16)*U,2.07,(d.y+14)*U);box(parent,.8,.35,.5,"#f2b705",(d.x+16)*U,2.55,(d.y+14)*U)},
+    chief:()=>{box(parent,1,.25,.8,"#ffd43b",(d.x+18)*U,1.82,(d.y+16)*U)},
+    training:()=>{["#e64980","#4dabf7","#51cf66"].forEach((c,i)=>box(parent,1.1,.22,.8,c,(d.x+16)*U,1.82+i*.22,(d.y+16)*U))},
+    webapp:()=>{box(parent,1.6,.12,.6,"#2b2b2b",(d.x+30)*U,1.82,(d.y+22)*U)},
+    media:()=>{box(parent,1,.5,.6,"#2b2b2b",(d.x+16)*U,1.82,(d.y+16)*U);box(parent,1.05,.18,.62,"#fff",(d.x+16)*U,2.32,(d.y+16)*U)},
+    admin:()=>{["#3a7bd5","#ffd43b"].forEach((c,i)=>box(parent,1.1,.3,.85,c,(d.x+16)*U,1.82+i*.3,(d.y+16)*U))},
+    qa:()=>{box(parent,.7,.7,.12,"#adb5bd",(d.x+16)*U,1.82,(d.y+16)*U);box(parent,.15,.5,.15,"#6b4423",(d.x+20)*U,1.82,(d.y+19)*U)}}[k];
+  prop&&prop();
+}
+function buildWorld(scene){
+  const w=new T.Group(); scene.add(w);
+  box(w,150,.2,80,"#2f2950",64,-.2,30,{cast:false});
+  floor(w,CORR,"corr");
+  for(const r of Object.values(ROOMS)){floor(w,r,r.fl);roomWalls(w,r)}
+  wall(w,CORR.x,CORR.y,CORR.x,CORR.y+CORR.h,1.7); wall(w,CORR.x+CORR.w,CORR.y,CORR.x+CORR.w,CORR.y+CORR.h,1.7);
+  Object.keys(DESK).forEach(k=>deskSet(w,k));
+  ["training","webapp","media","admin","qa","ceo","chief"].forEach(k=>{const r=ROOMS[k];shelf(w,r.x+r.w-78,r.y+8,64)});
+  [[ROOMS.ceo.x+ROOMS.ceo.w-24,ROOMS.ceo.y+200],[ROOMS.chief.x+20,ROOMS.chief.y+200],[ROOMS.training.x+ROOMS.training.w-22,ROOMS.training.y+228],
+   [ROOMS.webapp.x+20,ROOMS.webapp.y+228],[ROOMS.media.x+ROOMS.media.w-22,ROOMS.media.y+228],[ROOMS.admin.x+20,ROOMS.admin.y+228],[ROOMS.qa.x+ROOMS.qa.w-22,ROOMS.qa.y+228],
+   [CORR.x+40,CORR.y+20],[CORR.x+600,CORR.y+20],[CORR.x+1200,CORR.y+20],[ROOMS.lounge.x+20,ROOMS.lounge.y+30],[ROOMS.meeting.x+22,ROOMS.meeting.y+200]].forEach(([x,y],i)=>plant(w,x,y,i>6?1.2:1));
+  // 비서실 우체통(요청함)
+  const mbx=ROOMS.chief.x+ROOMS.chief.w-40, mby=ROOMS.chief.y+160;
+  pxBox(w,mbx-2,mby-2,4,4,1.2,"#4a4160",0.3); pxBox(w,mbx-11,mby-8,22,16,1.1,"#e03131",1.5); pxBox(w,mbx-12,mby-9,24,18,.2,"#c92a2a",2.6);
+  G.mailAnchor={x:mbx,y:mby,h:3.2};
+  // 회의실
+  const tg=new T.Mesh(new T.CylinderGeometry(1,1,0.35,8),mat("#c9a26b")); tg.scale.set(TABLE.w*U/2,1,TABLE.h*U/2);
+  tg.position.set((TABLE.x+TABLE.w/2)*U,1.5,(TABLE.y+TABLE.h/2)*U); tg.castShadow=tg.receiveShadow=true; w.add(tg);
+  pxBox(w,TABLE.x+70,TABLE.y+28,30,20,1.25,"#6e5330",0.3);
+  MEET_SEATS.forEach(s=>pxBox(w,s.x-8,s.y+(s.y<TABLE.y?-12:2),16,10,.9,"#748ffc",0.3));
+  pxBox(w,ROOMS.meeting.x+90,ROOMS.meeting.y+4,150,6,1.6,"#f8f9fa",1.0); pxBox(w,ROOMS.meeting.x+88,ROOMS.meeting.y+3,154,7,.15,"#6c6a7a",2.6);
+  G.wallAnchor={x:ROOMS.meeting.x+165,y:ROOMS.meeting.y+10,h:2.0};
+  // 휴게실
+  pxBox(w,1012,165,150,64,.06,"#f3b3c4",0.3,{cast:false});
+  pxBox(w,SOFA.x,SOFA.y,SOFA.w,SOFA.h,.8,"#e8590c",0.3); pxBox(w,SOFA.x,SOFA.y-8,SOFA.w,10,1.8,"#d9480f",0.3);
+  pxBox(w,SOFA.x-10,SOFA.y-8,12,SOFA.h+8,1.3,"#c2410c",0.3); pxBox(w,SOFA.x+SOFA.w-2,SOFA.y-8,12,SOFA.h+8,1.3,"#c2410c",0.3);
+  pxBox(w,1195,40,30,22,2.6,"#343a40",0.3); pxBox(w,1200,62,20,3,.5,"#e03131",1.6);            // 커피 머신
+  pxBox(w,1155,40,22,22,2.2,"#e9ecef",0.3); pxBox(w,1157,42,18,18,1.2,"#74c0fc",2.5);        // 정수기
+  pxBox(w,1225,180,24,24,3.0,"#7048e8",0.3); const arc=pxBox(w,1225,203,24,2,1.1,null,1.7,{material:new T.MeshLambertMaterial({color:"#3bc9db",emissive:"#1098ad"})});
+  pxBox(w,1000,190,26,26,.9,"#c9a26b",0.3); pxBox(w,1006,196,8,8,.2,"#a0522d",1.2);
+  return w;
+}
+
+/* ----- 복셀 캐릭터 ----- */
+function voxelChar(p,isMe){
+  const g=new T.Group(), body=new T.Group(); g.add(body);
+  const skin="#ffd8b8", shirt=p.color||"#888", hair=p.hair||"#333", pants="#3b3f5c", style=p.style||"short";
+  const pv=(x,y)=>{const q=new T.Group();q.position.set(x,y,0);body.add(q);return q};
+  const legL=pv(-.33,1.1), legR=pv(.33,1.1);
+  box(legL,.55,1.0,.6,pants,0,-1.0,0); box(legL,.6,.22,.75,"#2b2238",0,-1.1,.05);
+  box(legR,.55,1.0,.6,pants,0,-1.0,0); box(legR,.6,.22,.75,"#2b2238",0,-1.1,.05);
+  box(body,1.45,1.35,.85,shirt,0,1.05,0);
+  if(style==="tie"){box(body,.2,1.0,.05,"#e03131",0,1.3,.44);box(body,.6,.18,.06,"#f8f9fa",0,2.2,.44)}
+  const armL=pv(-.95,2.3), armR=pv(.95,2.3);
+  box(armL,.42,1.15,.5,shirt,0,-1.15,0); box(armL,.42,.3,.5,skin,0,-1.45,0);
+  box(armR,.42,1.15,.5,shirt,0,-1.15,0); box(armR,.42,.3,.5,skin,0,-1.45,0);
+  const head=pv(0,2.4);
+  box(head,1.35,1.25,1.25,skin,0,0,0);
+  box(head,.2,.25,.06,"#2b2238",-.3,.55,.64); box(head,.2,.25,.06,"#2b2238",.3,.55,.64);
+  box(head,.35,.1,.06,"#d9485f",0,.27,.64);
+  box(head,.22,.12,.05,"#ffb3b3",-.48,.38,.63,{cast:false}); box(head,.22,.12,.05,"#ffb3b3",.48,.38,.63,{cast:false});
+  if(style==="cap"){box(head,1.45,.45,1.35,shirt,0,1.2,0);box(head,1.4,.12,.6,shirt,0,1.2,.85);box(head,1.45,.5,.25,hair,0,.75,-.6)}
+  else{
+    box(head,1.45,.4,1.35,hair,0,1.2,0); box(head,1.45,.85,.25,hair,0,.45,-.6);
+    if(style==="long"){box(head,.22,1.25,1.3,hair,-.73,-.05,0);box(head,.22,1.25,1.3,hair,.73,-.05,0);box(head,1.45,1.5,.3,hair,0,-.45,-.62)}
+    if(style==="bob"){box(head,.22,.95,1.3,hair,-.73,.3,0);box(head,.22,.95,1.3,hair,.73,.3,0);box(head,1.2,.2,.1,hair,0,1.05,.62)}
+    if(style==="short"||style==="tie"){box(head,.2,.5,1.2,hair,-.72,.75,0);box(head,.2,.5,1.2,hair,.72,.75,0)}
+  }
+  if(style==="glasses"){box(head,.42,.38,.05,"#2b2238",-.3,.48,.66);box(head,.42,.38,.05,"#2b2238",.3,.48,.66);box(head,.3,.06,.05,"#2b2238",0,.62,.66)}
+  const hit=new T.Mesh(new T.BoxGeometry(2.2,4.4,1.8),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+  hit.position.y=2.2; g.add(hit);
+  g.scale.setScalar(isMe?0.95:0.9);
+  return {g,body,legL,legR,armL,armR,head,hit};
+}
+
+/* ----- 장면 준비 ----- */
+async function init3D(){
+  for(const u of THREE_URLS){try{T=await import(u);break}catch(e){console.warn("three 불러오기 실패",u)}}
+  if(!T){$("#loading3d").innerHTML="3D 화면을 불러오지 못했어요 😢<br><small>인터넷 연결을 확인해 주세요. 업무 보드는 그대로 쓸 수 있어요.</small>";return false}
+  try{
+    const stage=$("#stage");
+    const renderer=new T.WebGLRenderer({antialias:false,powerPreference:"high-performance"});
+    renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.BasicShadowMap; renderer.outputColorSpace=T.SRGBColorSpace;
+    stage.insertBefore(renderer.domElement,stage.firstChild);
+    const scene=new T.Scene(); scene.background=new T.Color("#262140");
+    scene.add(new T.HemisphereLight("#fff8e7","#5a4f75",1.6));
+    const sun=new T.DirectionalLight("#fff1d6",2.2); sun.position.set(30,70,55); sun.target.position.set(64,0,30);
+    sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-80,right:80,top:60,bottom:-60,near:1,far:200}); sun.shadow.bias=-0.0015;
+    scene.add(sun,sun.target);
+    const camera=new T.OrthographicCamera(-60,60,30,-30,0.1,500);
+    buildWorld(scene);
+    Object.assign(G,{renderer,scene,camera,ray:new T.Raycaster(),ready:true});
+    $("#loading3d").remove();
+    fit(); return true;
+  }catch(e){console.error(e);$("#loading3d").innerHTML="이 컴퓨터에서는 3D 화면을 켤 수 없어요 😢<br><small>(그래픽 가속이 꺼져 있을 수 있어요) 업무 보드는 그대로 쓸 수 있어요.</small>";return false}
+}
+function fit(){
+  const st=$("#stage"); const w=st.clientWidth; const h=Math.max(380,Math.min(760,Math.round(w*0.52))); st.style.height=h+"px";
+  if(!G.ready) return;
+  G.renderer.setPixelRatio(1/G.pixel); G.renderer.setSize(w,h,false);
+  G.aspect=w/h;
+}
+window.addEventListener("resize",fit);
+function updateCamera(dt){
+  G.yaw+= (G.yawT-G.yaw)*Math.min(1,dt*8); G.zoom+=(G.zoomT-G.zoom)*Math.min(1,dt*8);
+  if(G.follow&&CH.ceo){G.target.x+=(CH.ceo.x*U-G.target.x)*Math.min(1,dt*4);G.target.z+=(CH.ceo.y*U-G.target.z)*Math.min(1,dt*4)}
+  else{G.target.x+=(64-G.target.x)*Math.min(1,dt*3);G.target.z+=(30-G.target.z)*Math.min(1,dt*3)}
+  const D=120, c=G.camera;
+  c.position.set(G.target.x+Math.sin(G.yaw)*Math.cos(G.pitch)*D, Math.sin(G.pitch)*D, G.target.z+Math.cos(G.yaw)*Math.cos(G.pitch)*D);
+  c.lookAt(G.target.x,0,G.target.z);
+  const needW=(Math.abs(Math.cos(G.yaw))*128+Math.abs(Math.sin(G.yaw))*60)/2+4;
+  const needH=((Math.abs(Math.sin(G.yaw))*128+Math.abs(Math.cos(G.yaw))*60)*Math.sin(G.pitch)+8)/2+2;
+  let hw=needW, hh=needW/G.aspect; if(hh<needH){hh=needH;hw=hh*G.aspect}
+  hw/=G.zoom; hh/=G.zoom;
+  Object.assign(c,{left:-hw,right:hw,top:hh,bottom:-hh}); c.updateProjectionMatrix();
+}
+const _v=()=>new T.Vector3();
+function project(x,y,h){const v=new T.Vector3(x*U,h,y*U).project(G.camera);const st=$("#stage");return {x:(v.x+1)/2*st.clientWidth,y:(1-v.y)/2*st.clientHeight}}
+
+/* ================= 캐릭터 상태·이동 ================= */
+const CH={};
+function makeChar(id,p,isMe=false){
+  const start=isMe?visitorOf("ceo"):(DESK[id]?seatOf(id):{x:640,y:CY});
+  const c={id,x:start.x,y:start.y,path:[],speed:isMe?170:105,dir:0,goal:null,visit:null,msg:"",bubCls:"",wanderAt:0,isMe,state:"idle",walk:0,p};
+  if(G.ready){const v=voxelChar(p,isMe);c.v=v;v.hit.userData.ch=id;G.scene.add(v.g)}
+  const lbl=document.createElement("div"); lbl.className="lbl"+(isMe?" me":""); lbl.innerHTML=`<div class="bub"></div><div class="tag">${esc(p.name)}${isMe?" (나)":""}</div>`;
+  $("#ov").appendChild(lbl); c.lbl=lbl;
+  CH[id]=c; return c;
+}
 function setBubble(c,text,cls=""){
-  const b=c.el.querySelector(".bub");
+  const b=c.lbl.querySelector(".bub");
   if(b.textContent!==text||c.bubCls!==cls){b.textContent=text;b.className="bub "+cls;c.bubCls=cls;if(text){void b.offsetWidth;b.classList.add("pop")}}
   b.title=text;
 }
@@ -490,14 +610,25 @@ function goTo(c,target){
   c.goal={...target}; c.path=route({x:c.x,y:c.y},target);
 }
 function buildChars(){
-  Object.values(CH).forEach(c=>c.el.remove()); for(const k in CH) delete CH[k];
+  Object.values(CH).forEach(c=>{c.lbl.remove();if(c.v)G.scene.remove(c.v.g)}); for(const k in CH) delete CH[k];
   const ceo=S.company.ceo||{name:"대표"};
   makeChar("ceo",{name:ceo.name,hair:"#2b2b2b",color:"#3b3f5c",style:"tie"},true);
-  (S.company.staff||[]).forEach(s=>{ if(DESK[s.id]) makeChar(s.id,s) });
+  (S.company.staff||[]).forEach(s=>{if(DESK[s.id]) makeChar(s.id,s)});
+}
+function buildSigns(){
+  G.signs.forEach(s=>s.el.remove()); G.signs=[];
+  for(const r of Object.values(ROOMS)){
+    const color=staffById(r.id)?.color||(r.id==="ceo"?"#ffd43b":r.id==="meeting"?"#748ffc":"#63e6be");
+    const e=document.createElement("div"); e.className="sign3d"; e.dataset.sign=r.id; e.innerHTML=`<i style="--c:${color}"></i>${esc(staffById(r.id)?.dept||r.label)}`;
+    $("#ov").appendChild(e); G.signs.push({el:e,x:r.x+14,y:r.y+(r.top?16:14),h:r.top?2.9:2.0});
+  }
+  const wl=document.createElement("div"); wl.className="wall3d"; wl.innerHTML=`<div><b id="stWait">0</b>대기</div><div><b id="stRun">0</b>진행</div><div><b id="stRev">0</b>검수</div><div><b id="stDone">0</b>오늘 완료</div>`;
+  $("#ov").appendChild(wl); G.signs.push({el:wl,...G.wallAnchor,center:true});
+  const mb=document.createElement("div"); mb.className="mail3d"; mb.innerHTML=`📥 <span id="mailCount">0</span>`;
+  $("#ov").appendChild(mb); G.signs.push({el:mb,...G.mailAnchor,center:true});
 }
 
-/* 상태 → 목표 위치 */
-let ceoVisitorSlots={};
+/* 상태 → 목표 위치 (2D 버전과 같은 규칙) */
 function decide(now){
   const tasks=S.board.tasks||[]; const byId=Object.fromEntries(tasks.map(t=>[t.id,t]));
   const waiting=[], meetingers=[];
@@ -510,19 +641,17 @@ function decide(now){
   }
   for(const c of Object.values(CH)){ if(c.isMe) continue;
     const st=c.st||{}; let msg=st.message||STATE_LABEL[c.state];
-    // 방문(이벤트) 중이면 우선
     if(c.visit){
       if(c.visit.until&&now>c.visit.until){c.visit=null}
-      else{ goTo(c,c.visit.to); if(!c.path.length&&!c.visit.until) c.visit.until=now+c.visit.stay; setBubble(c,c.visit.text,"visit"); continue }
+      else{goTo(c,c.visit.to); if(!c.path.length&&!c.visit.until) c.visit.until=now+c.visit.stay; setBubble(c,c.visit.text,"visit"); continue}
     }
     let target, cls="";
     switch(c.state){
-      case "working": target=seatOf(c.id); break;
+      case "working": case "done": target=seatOf(c.id); break;
       case "reviewing":{const t=byId[st.task]; target=(t&&DESK[t.team]&&t.team!==c.id)?besideOf(t.team):seatOf(c.id); break}
-      case "waiting":{const i=waiting.indexOf(c); const v=visitorOf("ceo"); target={x:v.x-40+i*40,y:v.y}; cls="alert"; break}
+      case "waiting":{const i=waiting.indexOf(c); const v=visitorOf("ceo"); target={x:v.x-40+i*40,y:v.y+6}; cls="alert"; break}
       case "meeting":{const i=meetingers.indexOf(c); target=MEET_SEATS[i%MEET_SEATS.length]; break}
-      case "done": target=seatOf(c.id); break;
-      default:{ // idle: 휴게실 산책
+      default:{
         if(!c.wanderTarget||now>c.wanderAt){
           const taken=Object.values(CH).filter(o=>o!==c&&o.wanderTarget).map(o=>o.wanderTarget);
           const free=LOUNGE_SPOTS.filter(s=>!taken.includes(s));
@@ -533,45 +662,41 @@ function decide(now){
       }
     }
     if(c.state!=="idle") c.wanderTarget=null;
-    goTo(c,target);
-    setBubble(c,msg,cls);
+    goTo(c,target); setBubble(c,msg,cls);
   }
 }
 function step(c,dt){
-  if(!c.path.length){c.el.classList.remove("walking");return}
+  if(!c.path.length){c.moving=false;return}
   const p=c.path[0], dx=p.x-c.x, dy=p.y-c.y, dist=Math.hypot(dx,dy), mv=c.speed*dt;
-  if(Math.abs(dx)>1) c.flip=dx<0;
+  if(dist>0.5) c.dir=Math.atan2(dx,dy);
   if(dist<=mv){c.x=p.x;c.y=p.y;c.path.shift()} else {c.x+=dx/dist*mv;c.y+=dy/dist*mv}
-  c.el.classList.add("walking"); place(c);
+  c.moving=true;
 }
-
-/* 대표(나) 조작 */
 const keys={};
 function moveMe(dt){
   const me=CH.ceo; if(!me) return;
-  let vx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0), vy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
-  if(vx||vy){
+  const ix=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0), iy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
+  if(ix||iy){
     me.path=[]; me.goal=null;
-    const n=Math.hypot(vx,vy), mv=me.speed*dt; let moved=false;
-    const nx=me.x+vx/n*mv, ny=me.y+vy/n*mv;
+    const cy=Math.cos(G.yaw), sy=Math.sin(G.yaw);
+    let vx=ix*cy+iy*sy, vy=-ix*sy+iy*cy; const n=Math.hypot(vx,vy); vx/=n; vy/=n;
+    const mv=me.speed*dt, nx=me.x+vx*mv, ny=me.y+vy*mv;
+    let moved=false;
     if(walkable({x:nx,y:ny})){me.x=nx;me.y=ny;moved=true}
     else if(walkable({x:nx,y:me.y})){me.x=nx;moved=true}
     else if(walkable({x:me.x,y:ny})){me.y=ny;moved=true}
-    if(vx) me.flip=vx<0;
-    me.el.classList.toggle("walking",moved); place(me);
+    me.dir=Math.atan2(vx,vy); me.moving=moved;
   } else step(me,dt);
-  // 가까운 직원
   let near=null,best=70;
-  for(const c of Object.values(CH)){ if(c.isMe) continue; const d=Math.hypot(c.x-me.x,c.y-me.y); c.el.classList.remove("near"); if(d<best){best=d;near=c} }
+  for(const c of Object.values(CH)){ if(c.isMe) continue; const d=Math.hypot(c.x-me.x,c.y-me.y); c.lbl.classList.remove("near"); if(d<best){best=d;near=c} }
   const talk=$("#talk");
-  if(near){near.el.classList.add("near");talk.textContent=`Space · ${staffById(near.id)?.name||""}에게 말 걸기`;talk.classList.add("show");talk.dataset.id=near.id}
+  if(near){near.lbl.classList.add("near");talk.textContent=`Space · ${staffById(near.id)?.name||""}에게 말 걸기`;talk.classList.add("show");talk.dataset.id=near.id}
   else{talk.classList.remove("show");talk.dataset.id=""}
 }
 
-/* 이벤트 감지(업무 상태 변화 → 비서실장이 찾아감) */
+/* 업무 상태 변화 → 비서실장이 찾아감 */
 function detectEvents(){
-  const tasks=S.board.tasks||[]; const cur={};
-  tasks.forEach(t=>cur[t.id]=t.status);
+  const tasks=S.board.tasks||[]; const cur={}; tasks.forEach(t=>cur[t.id]=t.status);
   if(!firstLoad){
     for(const t of tasks){
       const before=prevTaskStatus[t.id]; if(before===t.status) continue;
@@ -579,36 +704,61 @@ function detectEvents(){
       else if(t.status==="완료") visit("chief",visitorOf("ceo"),`✅ ${t.id} 완료 보고드려요`);
       else if(t.status==="보류") visit("chief",visitorOf("ceo"),`🙋 ${t.id} 확인 부탁드려요`);
       else if(t.status==="검수"&&DESK[t.team]) visit(t.team,besideOf("qa"),`🔍 ${t.id} 검수 부탁해요`);
-      else if(!before&&t.status==="대기") visit("chief",{x:ROOMS.chief.x+ROOMS.chief.w-70,y:ROOMS.chief.y+200},`📥 ${t.id} 접수!`);
+      else if(!before&&t.status==="대기") visit("chief",{x:G.mailAnchor?.x-30||560,y:(G.mailAnchor?.y||180)+24},`📥 ${t.id} 접수!`);
     }
   }
   prevTaskStatus=cur; firstLoad=false;
 }
 function visit(id,to,text,stay=4500){const c=CH[id]; if(!c) return; c.visit={to,text,stay,until:0}; c.goal=null}
+const MAILSPOT=()=>({x:(G.mailAnchor?.x||580)-30,y:(G.mailAnchor?.y||180)+24});
 
-/* 루프 */
+/* 그리기 */
+function pose(c,t,dt){
+  if(!c.v) return;
+  const {g,body,legL,legR,armL,armR}=c.v;
+  g.position.set(c.x*U,0.3,c.y*U);
+  const seated=!c.isMe&&!c.moving&&DESK[c.id]&&Math.hypot(c.x-seatOf(c.id).x,c.y-seatOf(c.id).y)<3;
+  let dir=c.dir; if(seated) dir=0;
+  let d=dir-g.rotation.y; while(d>Math.PI)d-=Math.PI*2; while(d<-Math.PI)d+=Math.PI*2; g.rotation.y+=d*Math.min(1,dt*12);
+  if(c.moving){c.walk+=dt*11; const s=Math.sin(c.walk);
+    legL.rotation.x=s*.7; legR.rotation.x=-s*.7; armL.rotation.x=-s*.6; armR.rotation.x=s*.6; body.position.y=Math.abs(Math.cos(c.walk))*.12}
+  else if(seated&&(c.state==="working"||c.state==="reviewing")){
+    legL.rotation.x=legR.rotation.x=0; const s=Math.sin(t*18);
+    armL.rotation.x=-1.1+s*.12; armR.rotation.x=-1.1-s*.12; body.position.y=-.15+Math.abs(Math.sin(t*4))*.04}
+  else{legL.rotation.x*=.8;legR.rotation.x*=.8;armL.rotation.x*=.8;armR.rotation.x*=.8;body.position.y=Math.sin(t*2+c.x)*.04}
+}
+function placeLabels(){
+  const st=$("#stage"), W2=st.clientWidth, H2=st.clientHeight;
+  for(const c of Object.values(CH)){
+    const p=project(c.x,c.y,4.6);
+    c.lbl.style.transform=`translate(${p.x}px,${p.y}px) translate(-50%,-100%)`;
+    c.lbl.style.zIndex=Math.round(p.y);
+    c.lbl.style.display=(p.x<-80||p.x>W2+80||p.y<-20||p.y>H2+60)?"none":"";
+  }
+  for(const s of G.signs){const p=project(s.x,s.y,s.h);s.el.style.transform=`translate(${p.x}px,${p.y}px)`+(s.center?" translate(-50%,-50%)":" translate(0,-50%)")}
+}
 let lastT=performance.now(), lastDecide=0;
-function loop(t){
-  const dt=Math.min(.05,(t-lastT)/1000); lastT=t;
-  if(t-lastDecide>700){decide(Date.now());lastDecide=t;
-    Object.values(CH).forEach(c=>{if(!c.isMe){const seated=!c.path.length&&DESK[c.id]&&Math.hypot(c.x-seatOf(c.id).x,c.y-seatOf(c.id).y)<3;c.el.classList.toggle("typing",seated&&c.state==="working")}});
-    document.querySelectorAll("[data-lap]").forEach(l=>{const c=CH[l.dataset.lap];l.classList.toggle("on",!!c&&(c.state==="working"||c.state==="reviewing"||c.isMe))});
+function loop(now){
+  const dt=Math.min(.05,(now-lastT)/1000); lastT=now; const t=now/1000;
+  if(now-lastDecide>700){decide(Date.now());lastDecide=now;
+    if(G.ready) for(const [k,m] of Object.entries(G.lap)){const c=CH[k];const on=!!c&&(c.state==="working"||c.state==="reviewing"||c.isMe);m.color.set(on?"#8fd3ff":"#3a3550");m.emissive.set(on?"#1c7ed6":"#000000")}
   }
   for(const c of Object.values(CH)) if(!c.isMe) step(c,dt);
   moveMe(dt);
+  if(G.ready){
+    updateCamera(dt);
+    for(const c of Object.values(CH)) pose(c,t,dt);
+    G.renderer.render(G.scene,G.camera); placeLabels();
+  }
   requestAnimationFrame(loop);
 }
-
-/* 크기 맞추기 */
-function fit(){const st=$("#stage");const s=Math.min(1.25,st.clientWidth/W);$("#map").style.transform=`scale(${s})`;st.style.height=px(Math.round(H*s));st.dataset.scale=s}
-window.addEventListener("resize",fit);
 
 /* ================= 화면 갱신 ================= */
 function render(){
   const c=S.company||DEFAULT_COMPANY;
   $("#companyName").textContent=c.name||"AI 오피스"; $("#slogan").textContent=c.slogan||""; document.title=c.name||"AI 오피스";
   const sig=JSON.stringify([c.staff,c.ceo]);
-  if(render._sig!==sig){render._sig=sig;buildMap();buildChars();}
+  if(render._sig!==sig){render._sig=sig;buildSigns();buildChars()}
   updateWall(); renderBoard(); renderFeed(); fillTeamSelects(); detectEvents();
 }
 function updateWall(){
@@ -768,13 +918,13 @@ async function submitOrder(){
       const safe=title.replace(/[\\/:*?"<>|#%]/g,"").replace(/\s+/g,"_").slice(0,30);
       await source.writeText(`업무요청함/${stamp}_${safe}.md`,md); await copyText("/work");
       toast(mode==="github"?"📮 GitHub 요청함에 넣었어요! Claude Code에서 <code>/work</code> 하면 처리됩니다 (복사됨)":"📮 요청함에 넣었어요! Claude Code에 <code>/work</code> 를 붙여 넣으세요 (복사됨)",5500);
-      visit("chief",{x:ROOMS.chief.x+ROOMS.chief.w-70,y:ROOMS.chief.y+200},"📥 새 지시서 왔다!");
+      visit("chief",MAILSPOT(),"📥 새 지시서 왔다!");
       closeModals(); clearOrder(); setTimeout(poll,800);
     }catch(e){toast("요청함에 저장하지 못했어요. 연결을 확인해 주세요.");console.error(e)}
   }else{
     const line=`/order ${title} (담당 희망: ${team}, 마감: ${due||"없음"}, 중요도: ${pri})${body?"\n"+body:""}`;
     const ok=await copyText(line); S.inbox.unshift({name:"demo-"+Date.now(),title,team,due}); renderBoard(); updateWall();
-    visit("chief",{x:ROOMS.chief.x+ROOMS.chief.w-70,y:ROOMS.chief.y+200},"📥 새 지시서 왔다!");
+    visit("chief",MAILSPOT(),"📥 새 지시서 왔다!");
     toast(ok?"📋 지시 문장을 복사했어요. Claude Code에 붙여 넣으세요.":"복사하지 못했어요. 직접 입력해 주세요.",5000); closeModals(); clearOrder();
   }
 }
@@ -826,21 +976,51 @@ document.addEventListener("click",async e=>{
   const ib=t.closest("[data-inbox]"); if(ib){toast("아직 접수 전인 요청이에요. Claude Code에 <code>/work</code> 를 입력하면 비서실장이 접수합니다.");return}
   const op=t.closest("[data-open]"); if(op){e.preventDefault();openOutput(op.dataset.open);return}
   const cp=t.closest("[data-copy]"); if(cp){await copyText(cp.dataset.copy);toast("복사했어요. Claude Code에 붙여 넣고 답을 이어서 쓰세요.");return}
-  const ch=t.closest("[data-ch]"); if(ch){const id=ch.dataset.ch; if(id==="ceo") openOrder(); else openStaff(id); return}
   const sign=t.closest("[data-sign]"); if(sign&&staffById(sign.dataset.sign)){$("#teamFilter").value=sign.dataset.sign;renderBoard();document.querySelector(".lower").scrollIntoView({behavior:"smooth"});return}
-  if(t.closest("#map")){ // 바닥 클릭 → 이동
-    const r=$("#map").getBoundingClientRect(), s=+$("#stage").dataset.scale||1;
-    const p={x:(e.clientX-r.left)/s,y:(e.clientY-r.top)/s};
-    if(walkable(p)){const me=CH.ceo;me.goal=null;goTo(me,p)}
-    $("#stage").focus({preventScroll:true});
-  }
 });
+/* 3D 화면: 클릭 = 이동·말 걸기, 드래그 = 회전, 휠 = 확대 */
+let drag=null;
+function pick(e){
+  const cv=G.renderer.domElement, r=cv.getBoundingClientRect();
+  const ndc=new T.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+  G.ray.setFromCamera(ndc,G.camera);
+  const hits=G.ray.intersectObjects(Object.values(CH).filter(c=>c.v).map(c=>c.v.hit),false);
+  if(hits.length) return {ch:hits[0].object.userData.ch};
+  const o=G.ray.ray.origin, d=G.ray.ray.direction; if(Math.abs(d.y)<1e-6) return null;
+  const k=(0.3-o.y)/d.y; return {x:(o.x+d.x*k)/U,y:(o.z+d.z*k)/U};
+}
+function bindStage(){
+  const cv=G.renderer.domElement;
+  cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,yaw:G.yawT,moved:false};cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener("pointermove",e=>{
+    if(drag){const dx=e.clientX-drag.x; if(Math.abs(dx)>6||Math.abs(e.clientY-drag.y)>6) drag.moved=true; if(drag.moved){G.yawT=drag.yaw-dx*0.008;G.yaw=G.yawT}}
+    else if(G.ready){const p=pick(e);cv.style.cursor=p&&p.ch?"pointer":(p&&walkable(p)?"crosshair":"default")}
+  });
+  cv.addEventListener("pointerup",e=>{
+    const was=drag; drag=null; $("#stage").focus({preventScroll:true});
+    if(!was||was.moved) return;
+    const p=pick(e); if(!p) return;
+    if(p.ch){p.ch==="ceo"?openOrder():openStaff(p.ch);return}
+    if(walkable(p)){const me=CH.ceo;me.goal=null;goTo(me,p)}
+  });
+  cv.addEventListener("wheel",e=>{e.preventDefault();G.zoomT=Math.max(.8,Math.min(3.2,G.zoomT*(e.deltaY<0?1.15:1/1.15)))},{passive:false});
+}
+function rotate(dir){G.yawT+=dir*Math.PI/4}
+function setPixel(n){G.pixel=n;$("#camPix").textContent="▦ "+n;try{localStorage.setItem("aiOfficePixel",n)}catch(_){}fit()}
+$("#camL").onclick=()=>rotate(-1); $("#camR").onclick=()=>rotate(1);
+$("#camIn").onclick=()=>G.zoomT=Math.min(3.2,G.zoomT*1.25); $("#camOut").onclick=()=>G.zoomT=Math.max(.8,G.zoomT/1.25);
+$("#camFollow").onclick=()=>{G.follow=!G.follow;$("#camFollow").classList.toggle("on",G.follow);if(G.follow&&G.zoomT<1.8)G.zoomT=2.2;if(!G.follow)G.zoomT=1.22};
+$("#camPix").onclick=()=>setPixel(G.pixel>=4?1:G.pixel+1);
+$("#camReset").onclick=()=>{G.yawT=-0.32;G.zoomT=1.22;G.follow=false;$("#camFollow").classList.remove("on")};
+
 const KEYMAP={ArrowUp:"ArrowUp",ArrowDown:"ArrowDown",ArrowLeft:"ArrowLeft",ArrowRight:"ArrowRight",w:"w",a:"a",s:"s",d:"d",W:"w",A:"a",S:"s",D:"d"};
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){closeModals();return}
   if(anyModal()||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
   const k=KEYMAP[e.key];
   if(k){keys[k]=true; if(document.activeElement===$("#stage")||e.key.startsWith("Arrow")) e.preventDefault(); return}
+  if(e.key==="q"||e.key==="Q"){rotate(-1);return} if(e.key==="e"||e.key==="E"){rotate(1);return}
+  if(e.key==="f"||e.key==="F"){$("#camFollow").click();return} if(e.key==="r"||e.key==="R"){$("#camReset").click();return}
   if(e.key===" "){if(document.activeElement===$("#stage"))e.preventDefault();if($("#talk").dataset.id){e.preventDefault();openStaff($("#talk").dataset.id)}}
 });
 document.addEventListener("keyup",e=>{const k=KEYMAP[e.key];if(k)keys[k]=false});
@@ -861,8 +1041,11 @@ function tick(){const d=new Date();$("#clockTime").textContent=d.toLocaleTimeStr
 tick(); setInterval(tick,10000);
 
 /* ================= 시작 ================= */
-fit(); render(); fit(); requestAnimationFrame(loop); startDemo();
 (async()=>{
+  try{const px=+localStorage.getItem("aiOfficePixel");if(px>=1&&px<=4){G.pixel=px;$("#camPix").textContent="▦ "+px}}catch(_){}
+  fit(); render(); requestAnimationFrame(loop); startDemo();
+  if(await init3D()){render._sig=null; render(); bindStage()}
+  window.__office={CH,G,get S(){return S},openStaff,walkable,regionOf,route};
   const ghRepo=store.get("ghRepo"), ghToken=store.get("ghToken");
   if(ghRepo&&ghToken){connectGitHub(ghRepo,ghToken);return}
   if(!("showDirectoryPicker" in window)){notice("지금은 <b>미리보기(예시 데이터)</b>예요. 다른 컴퓨터에서는 <b>🔗 GitHub 연결</b>로 실제 업무를 볼 수 있어요.");return}
