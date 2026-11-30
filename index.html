@@ -64,9 +64,35 @@ header{display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff
 .sign3d{position:absolute;left:0;top:0;font-family:var(--pixel);font-size:12.5px;font-weight:700;background:#fffaf0;border:2px solid var(--line);
   padding:1px 7px;white-space:nowrap;box-shadow:2px 2px 0 var(--line);pointer-events:auto;cursor:pointer}
 .sign3d i{font-style:normal;display:inline-block;width:8px;height:8px;background:var(--c);margin-right:5px;border:1px solid var(--line)}
-.wall3d{position:absolute;left:0;top:0;display:flex;gap:8px;background:#fff;border:3px solid #6c6a7a;padding:3px 9px;box-shadow:2px 2px 0 #0004}
-.wall3d div{text-align:center;font-size:10px;color:var(--ink2);line-height:1.1}
+.wall3d{position:absolute;left:0;top:0;background:#fff;border:3px solid #6c6a7a;padding:4px 9px;box-shadow:2px 2px 0 #0004;max-width:250px}
+.wall3d .wtitle{font-family:var(--pixel);font-size:11px;font-weight:700;margin-bottom:2px}
+.wall3d .wstats{display:flex;gap:8px}
+.wall3d ul{list-style:none;margin:4px 0 0;padding:0;font-size:10.5px;line-height:1.5}
+.wall3d li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wall3d li.none{color:var(--muted)}
+.wall3d .st{display:inline-block;background:#e8590c;color:#fff;border-radius:3px;padding:0 4px;margin-right:4px;font-size:9.5px;font-weight:700}
+.wall3d .st.rev{background:#f2b705}
+.wall3d .wstats div{text-align:center;font-size:10px;color:var(--ink2);line-height:1.1}
 .wall3d b{display:block;font-family:var(--pixel);font-size:15px;color:var(--ink)}
+.lbl .tag i{display:none}
+.lbl .tag small{display:none}
+/* 아기자기 테마 */
+.stage.cozy{background:#f5eee3}
+.stage.cozy canvas{image-rendering:auto}
+.stage.cozy .lbl .bub{border-radius:12px;border-width:1.5px;box-shadow:0 2px 6px #0002;font-family:var(--sans)}
+.stage.cozy .lbl .bub:after{content:"";position:absolute;left:50%;bottom:-6px;width:8px;height:8px;background:inherit;border-right:1.5px solid var(--line);border-bottom:1.5px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.stage.cozy .lbl .tag{font-family:var(--sans);background:#fffdf8;color:var(--ink);border:1.5px solid #e2d6c3;border-radius:20px;padding:2px 9px 2px 7px;font-size:11.5px;font-weight:800;box-shadow:0 2px 5px #0001;display:flex;align-items:center;gap:5px}
+.stage.cozy .lbl .tag i{display:inline-block;width:8px;height:8px;border-radius:50%}
+.stage.cozy .lbl .tag small{display:inline;font-weight:600;color:var(--ink2);font-size:10px}
+.stage.cozy .lbl.me .tag{background:#ffe8a3;border-color:#f2b705}
+.stage.cozy .sign3d{font-family:var(--sans);border-radius:20px;border:1.5px solid #e2d6c3;box-shadow:0 2px 6px #0002;font-size:12px;padding:2px 10px}
+.stage.cozy .sign3d i{border-radius:50%;border:0}
+.stage.cozy .wall3d{border:1.5px solid #d8cfc0;border-radius:8px;box-shadow:0 3px 10px #0002}
+.stage.cozy .mail3d{border-radius:10px;border-width:1.5px}
+.stage.cozy .hint{background:#4a4160d9;border-radius:8px}
+.stage.cozy .camctl button{font-family:var(--sans);border-radius:8px;border-width:1.5px;box-shadow:0 2px 4px #0002}
+.stage.cozy #camPix{display:none}
+.stage.cozy .loading3d{color:var(--ink)}
 .mail3d{position:absolute;left:0;top:0;background:#ffd43b;border:2px solid var(--line);font-family:var(--pixel);font-size:11px;font-weight:700;padding:0 5px}
 .hint{position:absolute;left:10px;bottom:10px;background:#2c2745e6;color:#fff;font-size:12px;padding:6px 10px;border-radius:4px;pointer-events:none;line-height:1.5}
 .hint kbd{background:#ffd43b;color:var(--ink);border-radius:2px;padding:0 4px;font-family:var(--pixel);font-size:10.5px}
@@ -169,6 +195,7 @@ pre.view{white-space:pre-wrap;background:#fff;border:2px solid #e6dfcf;border-ra
       <button id="camFollow" title="내 캐릭터 따라가기 (F)">🎯</button>
       <button id="camPix" title="픽셀 크기 바꾸기">▦ 2</button>
       <button id="camReset" title="처음 시점 (R)">⌂</button>
+      <button id="camTheme" title="화면 스타일 바꾸기">🎨</button>
     </div>
     <div class="hint" id="hint"><kbd>WASD</kbd>·<kbd>←↑↓→</kbd> 이동 · 바닥 클릭 이동 · 드래그·<kbd>Q</kbd><kbd>E</kbd> 회전 · 휠 확대 · 직원 옆 <kbd>Space</kbd> 말 걸기</div>
     <div class="talk" id="talk"></div>
@@ -414,9 +441,10 @@ function route(from,to){
 const THREE_URLS=["https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","https://unpkg.com/three@0.170.0/build/three.module.min.js"];
 const U=0.1;                         // px → 월드 단위
 let T=null;                          // THREE
-const G={ready:false,pixel:2,yaw:-0.32,yawT:-0.32,pitch:0.95,zoom:1.22,zoomT:1.22,follow:false,target:{x:64,z:30},lap:{},labels:{},signs:[]};
+const THEME=(()=>{try{return localStorage.getItem("aiOfficeTheme")||"cozy"}catch(_){return "cozy"}})();
+const G={theme:THEME,ready:false,pixel:2,yaw:-0.32,yawT:-0.32,pitch:THEME==="cozy"?0.8:0.95,zoom:THEME==="cozy"?1.12:1.22,zoomT:THEME==="cozy"?1.12:1.22,follow:false,target:{x:64,z:30},lap:{},labels:{},signs:[]};
 const MATS={};
-function mat(c,opt={}){const k=c+JSON.stringify(opt);if(!MATS[k])MATS[k]=new T.MeshLambertMaterial({color:c,flatShading:true,...opt});return MATS[k]}
+function mat(c,opt={}){const k=c+JSON.stringify(opt);if(!MATS[k])MATS[k]=G.theme==="cozy"?new T.MeshStandardMaterial({color:c,roughness:.82,metalness:0,...opt}):new T.MeshLambertMaterial({color:c,flatShading:true,...opt});return MATS[k]}
 function box(parent,w,h,d,c,x,y,z,opt={}){
   const m=new T.Mesh(new T.BoxGeometry(w,h,d),opt.material||mat(c));
   m.position.set(x,y+h/2,z); m.castShadow=opt.cast!==false; m.receiveShadow=true; parent.add(m); return m;
@@ -545,22 +573,208 @@ function voxelChar(p,isMe){
   return {g,body,legL,legR,armL,armR,head,hit};
 }
 
+/* ================= 아기자기 3D 테마 (로우폴리·부드러운 그림자) ================= */
+const GEO={};
+// 모서리가 둥근 상자 — ExtrudeGeometry(코어)로 만든다. y는 바닥 기준
+function rgeo(w,h,d,r){
+  const k=[w,h,d,r].map(v=>v.toFixed(2)).join(",");
+  if(GEO[k]) return GEO[k];
+  r=Math.min(r,w/2-0.01,d/2-0.01,h/2-0.01);
+  const bev=r*0.6, iw=w-2*bev, id=d-2*bev, rr=Math.max(0.01,Math.min(r*0.6,iw/2-0.01,id/2-0.01));
+  const s=new T.Shape(), x0=-iw/2, y0=-id/2;
+  s.moveTo(x0+rr,y0); s.lineTo(x0+iw-rr,y0); s.quadraticCurveTo(x0+iw,y0,x0+iw,y0+rr); s.lineTo(x0+iw,y0+id-rr);
+  s.quadraticCurveTo(x0+iw,y0+id,x0+iw-rr,y0+id); s.lineTo(x0+rr,y0+id); s.quadraticCurveTo(x0,y0+id,x0,y0+id-rr);
+  s.lineTo(x0,y0+rr); s.quadraticCurveTo(x0,y0,x0+rr,y0);
+  const g=new T.ExtrudeGeometry(s,{depth:Math.max(0.01,h-2*bev),bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:3,curveSegments:4});
+  g.rotateX(-Math.PI/2); g.translate(0,bev,0); g.computeVertexNormals();
+  return GEO[k]=g;
+}
+function rbox(parent,w,h,d,c,x,y,z,r=0.25,opt={}){
+  const m=new T.Mesh(rgeo(w,h,d,r),opt.material||mat(c)); m.position.set(x,y,z);
+  m.castShadow=opt.cast!==false; m.receiveShadow=true; parent.add(m); return m;
+}
+const pxR=(parent,x,y,w,d,h,c,y0=0,r=0.25,opt)=>rbox(parent,w*U,h,d*U,c,(x+w/2)*U,y0,(y+d/2)*U,r,opt);
+function sph(parent,r,c,x,y,z,sx=1,sy=1,sz=1,opt={}){
+  const m=new T.Mesh(new T.SphereGeometry(r,opt.seg||20,opt.seg?Math.max(6,opt.seg-6):14),opt.material||mat(c));
+  m.position.set(x,y,z); m.scale.set(sx,sy,sz); m.castShadow=opt.cast!==false; m.receiveShadow=true; parent.add(m); return m;
+}
+function cyl(parent,rt,rb,h,c,x,y,z,seg=16,opt={}){
+  const m=new T.Mesh(new T.CylinderGeometry(rt,rb,h,seg),opt.material||mat(c)); m.position.set(x,y+h/2,z);
+  m.castShadow=opt.cast!==false; m.receiveShadow=true; parent.add(m); return m;
+}
+function capsule(parent,r,len,c,x,y,z){
+  const m=new T.Mesh(new T.CapsuleGeometry(r,len,6,14),mat(c)); m.position.set(x,y,z); m.castShadow=true; parent.add(m); return m;
+}
+function cozyTex(kind){
+  const cv=document.createElement("canvas"); cv.width=cv.height=128; const g=cv.getContext("2d");
+  const P={wood:["#e2b57c","#d9a96e","#c9955a"],boss:["#c9925a","#bd844c","#a87140"],carpet:["#bfd3ee","#b3c9e8","#a6bee0"],
+           tile:["#cfe6d3","#c2ddc7","#b5d3ba"],corr:["#eadbc2","#e1cfb2","#d4c09f"]}[kind];
+  g.fillStyle=P[0]; g.fillRect(0,0,128,128);
+  if(kind==="wood"||kind==="boss"||kind==="corr"){
+    for(let i=0;i<8;i++){g.fillStyle=P[i%2?1:0];g.fillRect(0,i*16,128,16);g.fillStyle=P[2];g.globalAlpha=.55;g.fillRect(0,i*16+15,128,1);g.fillRect((i*37)%128,i*16,1,15);g.globalAlpha=1}
+  } else if(kind==="carpet"){
+    g.fillStyle=P[1]; for(let y=0;y<128;y+=8) for(let x=(y/8%2)*4;x<128;x+=8) g.fillRect(x,y,3,3);
+  } else { g.fillStyle=P[1]; for(let y=0;y<128;y+=32) for(let x=(y/32%2)*32;x<128;x+=64) g.fillRect(x,y,32,32); }
+  const t=new T.CanvasTexture(cv); t.wrapS=t.wrapT=T.RepeatWrapping; t.colorSpace=T.SRGBColorSpace; t.anisotropy=4; return t;
+}
+function cozyFloor(parent,r,kind){
+  const t=cozyTex(kind); t.repeat.set(r.w/110,r.h/110);
+  const m=new T.Mesh(new T.BoxGeometry(r.w*U,0.3,r.h*U),new T.MeshStandardMaterial({map:t,roughness:.9}));
+  m.position.set((r.x+r.w/2)*U,0.15,(r.y+r.h/2)*U); m.receiveShadow=true; parent.add(m);
+}
+const CW="#fbf7f0", CWTOP="#d9b98a";
+function cozyWall(parent,x1,z1,x2,z2,h,glass=false){
+  const th=7, horiz=z1===z2;
+  const w=horiz?Math.abs(x2-x1)+th:th, d=horiz?th:Math.abs(z2-z1)+th;
+  const x=Math.min(x1,x2)-th/2, z=Math.min(z1,z2)-th/2;
+  if(!glass){ pxR(parent,x,z,w,d,h,CW,0.3,0.12); pxR(parent,x,z,w,d,0.14,CWTOP,0.3+h,0.06,{cast:false}); return }
+  pxR(parent,x,z,w,d,1.0,CW,0.3,0.12);                                         // 아래 벽
+  const gm=new T.MeshStandardMaterial({color:"#cfe8f7",transparent:true,opacity:.35,roughness:.1});
+  pxR(parent,x,z,w,d*0.5,2.2,null,1.3,0.05,{material:gm,cast:false});           // 유리
+  pxR(parent,x,z,w,d,0.16,"#e9e2d6",3.5,0.06,{cast:false});                    // 위 틀
+  for(let px=x;px<=x+w;px+=60) pxR(parent,px,z,4,d,2.2,"#e9e2d6",1.3,0.02,{cast:false});   // 창틀
+}
+function cozyRoomWalls(parent,r){
+  const north=r.y, south=r.y+r.h, west=r.x, east=r.x+r.w, gap=28;
+  const doorWall=(z,h)=>{cozyWall(parent,west,z,r.doorX-gap,z,h);cozyWall(parent,r.doorX+gap,z,east,z,h)};
+  if(r.top){cozyWall(parent,west,north,east,north,3.5,true);doorWall(south,0.8)}
+  else{doorWall(north,1.0);cozyWall(parent,west,south,east,south,0.6)}
+  cozyWall(parent,west,north,west,south,r.top?1.4:1.0); cozyWall(parent,east,north,east,south,r.top?1.4:1.0);
+}
+function bush(parent,x,y,s=1){
+  const g=new T.Group(); cyl(g,.55*s,.42*s,.9*s,"#f4efe6",0,0,0,16); cyl(g,.5*s,.5*s,.08*s,"#7a5a3a",0,.88*s,0,16,{cast:false});
+  sph(g,.75*s,"#6fbf73",0,1.45*s,0,1,.9,1); sph(g,.55*s,"#5aae62",.45*s,1.25*s,.2*s); sph(g,.5*s,"#82cc84",-.35*s,1.75*s,-.1*s);
+  g.position.set(x*U,.3,y*U); parent.add(g);
+}
+function cozyShelf(parent,x,y,w){
+  pxR(parent,x,y,w,11,2.3,"#c99a63",0.3,0.12);
+  const cols=["#f28b82","#fbbc04","#aecbfa","#ccff90","#d7aefb","#fdcfe8","#a7ffeb"];
+  for(let row=0;row<2;row++) for(let i=0;i<Math.floor(w/9);i++)
+    rbox(parent,.6,.55+((i*5+row)%3)*.1,.7,cols[(i+row*3)%cols.length],(x+5+i*9)*U,0.55+row*0.95,(y+12)*U,0.08,{cast:false});
+}
+function cozyDesk(parent,k){
+  const d=DESK[k], boss=k==="ceo";
+  const top=boss?"#8a5a35":"#e0b07a", leg="#f1ece4";
+  pxR(parent,d.x,d.y,d.w,d.h,0.22,top,1.45,0.1);
+  pxR(parent,d.x+3,d.y+3,5,d.h-6,1.15,leg,0.3,0.05); pxR(parent,d.x+d.w-8,d.y+3,5,d.h-6,1.15,leg,0.3,0.05);
+  if(boss) pxR(parent,d.x+4,d.y+d.h-6,d.w-8,4,1.15,"#7a4c2b",0.3,0.05);
+  // 모니터
+  const g=new T.Group(); const sm=new T.MeshStandardMaterial({color:"#3a3550",emissive:"#000000",roughness:.4});
+  rbox(g,.5,.1,.5,"#dcd6cc",0,0,0,0.05); cyl(g,.08,.08,.55,"#dcd6cc",0,.1,0,8); rbox(g,2.3,1.45,.22,"#2f2b3a",0,.6,0,0.1);
+  const scr=new T.Mesh(new T.PlaneGeometry(2.05,1.2),sm); scr.position.set(0,1.32,.12); g.add(scr);
+  g.position.set((d.x+d.w-30)*U,1.67,(d.y+d.h/2-2)*U); g.rotation.y=-0.5; parent.add(g); G.lap[k]=sm;
+  rbox(parent,1.6,.08,.5,"#f1ece4",(d.x+d.w/2-10)*U,1.67,(d.y+d.h/2+4)*U,0.04,{cast:false});           // 키보드
+  rbox(parent,.45,.5,.45,"#ffffff",(d.x+16)*U,1.67,(d.y+12)*U,0.15);                                        // 머그컵
+  // 의자
+  const s=seatOf(k); pxR(parent,s.x-10,s.y-6,20,12,0.35,"#5f6b7a",1.0,0.12); pxR(parent,s.x-10,s.y-15,20,5,1.5,"#5f6b7a",1.2,0.12);
+  cyl(parent,.12,.12,.7,"#9aa3ad",s.x*U,0.3,(s.y-1)*U,8,{cast:false});
+}
+function skyline(parent){                                   // 북쪽 창밖 도시
+  const cols=["#dfe7ef","#d4dfe9","#e8eef3","#cdd9e4"];
+  for(let i=0;i<40;i++){const x=2+i*3.3, h=2.5+((i*7)%9)*0.55+(i%3)*0.6, d=2+(i%3);
+    rbox(parent,2.6,h,d,cols[i%cols.length],x,0,-5-(i%4)*1.6,0.1,{cast:false});
+    if(i%2===0) for(let w=1;w<h-1;w+=1.4) rbox(parent,1.6,.35,.05,"#f7f3e8",x,w,-5-(i%4)*1.6+d/2+.02,0.02,{cast:false})}
+}
+function buildCozyWorld(scene){
+  const w=new T.Group(); scene.add(w);
+  const gm=new T.Mesh(new T.PlaneGeometry(400,300),new T.MeshStandardMaterial({color:"#efe6d8",roughness:1}));
+  gm.rotation.x=-Math.PI/2; gm.position.set(64,0,30); gm.receiveShadow=true; w.add(gm);
+  skyline(w);
+  cozyFloor(w,CORR,"corr");
+  for(const r of Object.values(ROOMS)){cozyFloor(w,r,r.fl);cozyRoomWalls(w,r)}
+  cozyWall(w,CORR.x,CORR.y,CORR.x,CORR.y+CORR.h,1.0); cozyWall(w,CORR.x+CORR.w,CORR.y,CORR.x+CORR.w,CORR.y+CORR.h,1.0);
+  // 대표실 빨간 카펫
+  pxR(w,ROOMS.ceo.x+40,ROOMS.ceo.y+70,ROOMS.ceo.w-80,120,0.06,"#c8524f",0.3,0.1,{cast:false});
+  pxR(w,ROOMS.ceo.x+48,ROOMS.ceo.y+78,ROOMS.ceo.w-96,104,0.07,"#d9685f",0.3,0.1,{cast:false});
+  Object.keys(DESK).forEach(k=>cozyDesk(w,k));
+  ["training","webapp","media","admin","qa","ceo","chief"].forEach(k=>{const r=ROOMS[k];cozyShelf(w,r.x+r.w-80,r.y+(r.top?14:10),64)});
+  [[ROOMS.ceo.x+ROOMS.ceo.w-24,ROOMS.ceo.y+200],[ROOMS.chief.x+22,ROOMS.chief.y+200],[ROOMS.training.x+ROOMS.training.w-22,ROOMS.training.y+228],
+   [ROOMS.webapp.x+22,ROOMS.webapp.y+228],[ROOMS.media.x+ROOMS.media.w-22,ROOMS.media.y+228],[ROOMS.admin.x+22,ROOMS.admin.y+228],[ROOMS.qa.x+ROOMS.qa.w-22,ROOMS.qa.y+228],
+   [CORR.x+40,CORR.y+22],[CORR.x+600,CORR.y+22],[CORR.x+1200,CORR.y+22],[ROOMS.lounge.x+22,ROOMS.lounge.y+40],[ROOMS.meeting.x+24,ROOMS.meeting.y+200]].forEach(([x,y],i)=>bush(w,x,y,i>6?1.15:1));
+  // 화분 줄(복도)
+  [[300,318],[560,318],[820,318],[1080,318]].forEach(([x,y])=>{pxR(w,x-40,y-6,80,12,.7,"#f4efe6",0.3,0.12);for(let i=0;i<5;i++)sph(w,.75,i%2?"#6fbf73":"#5aae62",(x-30+i*15)*U,1.3,y*U)});
+  // 비서실 우체통(요청함)
+  const mbx=ROOMS.chief.x+ROOMS.chief.w-40, mby=ROOMS.chief.y+160;
+  cyl(w,.18,.18,1.2,"#9aa3ad",mbx*U,0.3,mby*U,8); pxR(w,mbx-12,mby-9,24,18,1.1,"#e8574c",1.5,0.4);
+  G.mailAnchor={x:mbx,y:mby,h:3.4};
+  // 회의실
+  const tg=new T.Mesh(new T.CylinderGeometry(1,1,0.3,40),mat("#e0b07a")); tg.scale.set(TABLE.w*U/2,1,TABLE.h*U/2);
+  tg.position.set((TABLE.x+TABLE.w/2)*U,1.5,(TABLE.y+TABLE.h/2)*U); tg.castShadow=tg.receiveShadow=true; w.add(tg);
+  cyl(w,.35,.6,1.2,"#f1ece4",(TABLE.x+TABLE.w/2)*U,0.3,(TABLE.y+TABLE.h/2)*U,16);
+  MEET_SEATS.forEach((s,i)=>pxR(w,s.x-9,s.y+(s.y<TABLE.y?-12:2),18,11,1.0,["#9fc5e8","#f6c1c1","#b6d7a8","#ffe599"][i%4],0.3,0.3));
+  pxR(w,ROOMS.meeting.x+90,ROOMS.meeting.y+10,150,6,1.7,"#ffffff",1.2,0.08); pxR(w,ROOMS.meeting.x+88,ROOMS.meeting.y+9,154,7,.14,"#cfc6b8",2.9,0.05,{cast:false});
+  G.wallAnchor={x:ROOMS.meeting.x+165,y:ROOMS.meeting.y+16,h:2.1};
+  // 휴게실
+  pxR(w,1012,165,150,64,.05,"#cfe8d9",0.3,0.3,{cast:false});
+  pxR(w,SOFA.x,SOFA.y,SOFA.w,SOFA.h,.8,"#7fb38a",0.3,0.35); pxR(w,SOFA.x,SOFA.y-9,SOFA.w,11,1.9,"#6aa477",0.3,0.4);
+  pxR(w,SOFA.x-10,SOFA.y-9,12,SOFA.h+9,1.3,"#6aa477",0.3,0.4); pxR(w,SOFA.x+SOFA.w-2,SOFA.y-9,12,SOFA.h+9,1.3,"#6aa477",0.3,0.4);
+  [[1045,118],[1080,118],[1115,118]].forEach(([x,y],i)=>pxR(w,x-7,y-2,14,10,.6,["#f6c1c1","#ffe599","#9fc5e8"][i],1.05,0.25,{cast:false}));
+  pxR(w,1193,40,32,22,2.6,"#4a4a52",0.3,0.2); pxR(w,1199,62,20,4,.5,"#d9534f",1.5,0.1);                    // 커피 머신
+  pxR(w,1155,42,22,22,2.0,"#f1ece4",0.3,0.2); cyl(w,.8,.8,1.1,"#9fd3f0",1166*U,2.3,53*U,16);             // 정수기
+  cyl(w,1.2,1.2,.12,"#e0b07a",1013*U,1.0,203*U,24); cyl(w,.15,.25,.9,"#f1ece4",1013*U,0.3,203*U,8);    // 작은 탁자
+  sph(w,.3,"#c98b4a",1009*U,1.35,201*U); sph(w,.3,"#e0a05a",1017*U,1.35,205*U);
+  return w;
+}
+/* ----- 아기자기 캐릭터(동그란 머리) — 움직임 뼈대는 복셀 캐릭터와 같다 ----- */
+function chibiChar(p,isMe){
+  const g=new T.Group(), body=new T.Group(); g.add(body);
+  const skin="#ffe0c7", shirt=p.color||"#888", hair=p.hair||"#333", pants="#4a5160", style=p.style||"short";
+  const pv=(x,y)=>{const q=new T.Group();q.position.set(x,y,0);body.add(q);return q};
+  const legL=pv(-.3,1.0), legR=pv(.3,1.0);
+  capsule(legL,.26,.35,pants,0,-.5,0); sph(legL,.3,"#3a3540",0,-.88,.08,1,.6,1.3);
+  capsule(legR,.26,.35,pants,0,-.5,0); sph(legR,.3,"#3a3540",0,-.88,.08,1,.6,1.3);
+  const torso=sph(body,.82,shirt,0,1.55,0,1,1.05,.85);
+  if(style==="tie"){rbox(body,.18,.75,.06,"#e03131",0,1.25,.7,0.03,{cast:false});rbox(body,.5,.14,.07,"#ffffff",0,2.15,.62,0.03,{cast:false})}
+  const armL=pv(-.82,2.05), armR=pv(.82,2.05);
+  capsule(armL,.2,.5,shirt,0,-.45,0); sph(armL,.22,skin,0,-.85,0);
+  capsule(armR,.2,.5,shirt,0,-.45,0); sph(armR,.22,skin,0,-.85,0);
+  const head=pv(0,2.45); head.rotation.x=-0.32;                     // 얼굴이 카메라 쪽을 보게 살짝 들기
+  sph(head,1.0,skin,0,.95,0,1.05,.98,1);
+  const eyeM=mat("#2b2238"); const hiM=mat("#ffffff");
+  [-.36,.36].forEach(x=>{sph(head,.17,null,x,.98,.88,1,1.25,.6,{material:eyeM,cast:false,seg:12});sph(head,.06,null,x+.05,1.06,.97,1,1,1,{material:hiM,cast:false,seg:8})});
+  const blush=new T.MeshBasicMaterial({color:"#ffb3b3",transparent:true,opacity:.75});
+  [-.58,.58].forEach(x=>{const c=new T.Mesh(new T.CircleGeometry(.15,16),blush);c.position.set(x,.72,.86);c.rotation.y=x>0?.55:-.55;head.add(c)});
+  const mouth=new T.Mesh(new T.TorusGeometry(.12,.03,6,12,Math.PI),mat("#c2410c")); mouth.position.set(0,.72,.96); mouth.rotation.z=Math.PI; head.add(mouth);
+  // 머리카락
+  const capGeo=(r,cut)=>new T.SphereGeometry(r,24,16,0,Math.PI*2,0,cut);
+  const hairM=mat(hair);
+  if(style==="cap"){
+    const c=new T.Mesh(capGeo(1.08,Math.PI*0.42),mat(shirt)); c.position.set(0,1.0,0); c.castShadow=true; head.add(c);
+    const brim=cyl(head,.62,.62,.08,shirt,0,1.35,.72,20); brim.scale.set(1,1,.8);
+    sph(head,.15,"#ffffff",0,2.05,0);
+  } else {
+    const c=new T.Mesh(capGeo(1.1,Math.PI*(style==="bob"?0.52:0.44)),hairM); c.position.set(0,1.0,-.16); c.rotation.x=-0.28; c.castShadow=true; head.add(c);
+    sph(head,.32,hair,.32,1.78,.42,1.3,.55,.7);                                  // 앞머리
+    if(style==="long"){const b=new T.Mesh(new T.CylinderGeometry(1.0,1.15,1.6,20,1,true,Math.PI*0.6,Math.PI*1.8),hairM);b.position.set(0,.35,-.05);head.add(b)}
+    if(style==="bob"){sph(head,.5,hair,-.85,.6,0,.6,1,1);sph(head,.5,hair,.85,.6,0,.6,1,1)}
+  }
+  if(style==="glasses"){const gm=mat("#2b2238");[-.34,.34].forEach(x=>{const r=new T.Mesh(new T.TorusGeometry(.22,.04,8,20),gm);r.position.set(x,1.0,.95);head.add(r)});
+    rbox(head,.25,.05,.05,"#2b2238",0,1.0,.97,0.02,{cast:false})}
+  const hit=new T.Mesh(new T.BoxGeometry(2.4,4.6,2.0),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+  hit.position.y=2.3; g.add(hit);
+  g.scale.setScalar(isMe?1.55:1.45);
+  return {g,body,legL,legR,armL,armR,head,hit};
+}
+
 /* ----- 장면 준비 ----- */
 async function init3D(){
   for(const u of THREE_URLS){try{T=await import(u);break}catch(e){console.warn("three 불러오기 실패",u)}}
   if(!T){$("#loading3d").innerHTML="3D 화면을 불러오지 못했어요 😢<br><small>인터넷 연결을 확인해 주세요. 업무 보드는 그대로 쓸 수 있어요.</small>";return false}
   try{
     const stage=$("#stage");
-    const renderer=new T.WebGLRenderer({antialias:false,powerPreference:"high-performance"});
-    renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.BasicShadowMap; renderer.outputColorSpace=T.SRGBColorSpace;
+    const cozy=G.theme==="cozy";
+    const renderer=new T.WebGLRenderer({antialias:cozy,powerPreference:"high-performance"});
+    renderer.shadowMap.enabled=true; renderer.shadowMap.type=cozy?T.PCFSoftShadowMap:T.BasicShadowMap; renderer.outputColorSpace=T.SRGBColorSpace;
+    if(cozy){renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=0.92}
     stage.insertBefore(renderer.domElement,stage.firstChild);
-    const scene=new T.Scene(); scene.background=new T.Color("#262140");
-    scene.add(new T.HemisphereLight("#fff8e7","#5a4f75",1.6));
-    const sun=new T.DirectionalLight("#fff1d6",2.2); sun.position.set(30,70,55); sun.target.position.set(64,0,30);
-    sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-80,right:80,top:60,bottom:-60,near:1,far:200}); sun.shadow.bias=-0.0015;
+    const scene=new T.Scene(); scene.background=new T.Color(cozy?"#f5eee3":"#262140");
+    scene.add(new T.HemisphereLight(cozy?"#fffaf0":"#fff8e7",cozy?"#b39d80":"#5a4f75",cozy?1.15:1.6));
+    if(cozy) scene.add(new T.AmbientLight("#fff4e6",0.35));
+    const sun=new T.DirectionalLight("#fff1d6",cozy?2.6:2.2); sun.position.set(cozy?20:30,75,cozy?60:55); sun.target.position.set(64,0,30);
+    sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-80,right:80,top:60,bottom:-60,near:1,far:200}); sun.shadow.bias=-0.0015; if(cozy){sun.shadow.radius=4;sun.shadow.normalBias=0.03}
     scene.add(sun,sun.target);
     const camera=new T.OrthographicCamera(-60,60,30,-30,0.1,500);
-    buildWorld(scene);
+    if(cozy) buildCozyWorld(scene); else buildWorld(scene);
     Object.assign(G,{renderer,scene,camera,ray:new T.Raycaster(),ready:true});
     $("#loading3d").remove();
     fit(); return true;
@@ -569,7 +783,7 @@ async function init3D(){
 function fit(){
   const st=$("#stage"); const w=st.clientWidth; const h=Math.max(380,Math.min(760,Math.round(w*0.52))); st.style.height=h+"px";
   if(!G.ready) return;
-  G.renderer.setPixelRatio(1/G.pixel); G.renderer.setSize(w,h,false);
+  G.renderer.setPixelRatio(G.theme==="cozy"?Math.min(2,window.devicePixelRatio||1):1/G.pixel); G.renderer.setSize(w,h,false);
   G.aspect=w/h;
 }
 window.addEventListener("resize",fit);
@@ -594,8 +808,8 @@ const CH={};
 function makeChar(id,p,isMe=false){
   const start=isMe?visitorOf("ceo"):(DESK[id]?seatOf(id):{x:640,y:CY});
   const c={id,x:start.x,y:start.y,path:[],speed:isMe?170:105,dir:0,goal:null,visit:null,msg:"",bubCls:"",wanderAt:0,isMe,state:"idle",walk:0,p};
-  if(G.ready){const v=voxelChar(p,isMe);c.v=v;v.hit.userData.ch=id;G.scene.add(v.g)}
-  const lbl=document.createElement("div"); lbl.className="lbl"+(isMe?" me":""); lbl.innerHTML=`<div class="bub"></div><div class="tag">${esc(p.name)}${isMe?" (나)":""}</div>`;
+  if(G.ready){const v=G.theme==="cozy"?chibiChar(p,isMe):voxelChar(p,isMe);c.v=v;v.hit.userData.ch=id;G.scene.add(v.g)}
+  const lbl=document.createElement("div"); lbl.className="lbl"+(isMe?" me":""); lbl.innerHTML=`<div class="bub"></div><div class="tag"><i style="background:${esc(p.color||"#888")}"></i>${esc(p.name)}${isMe?" (나)":""}${p.dept?`<small>${esc(p.dept)}</small>`:""}</div>`;
   $("#ov").appendChild(lbl); c.lbl=lbl;
   CH[id]=c; return c;
 }
@@ -622,7 +836,7 @@ function buildSigns(){
     const e=document.createElement("div"); e.className="sign3d"; e.dataset.sign=r.id; e.innerHTML=`<i style="--c:${color}"></i>${esc(staffById(r.id)?.dept||r.label)}`;
     $("#ov").appendChild(e); G.signs.push({el:e,x:r.x+14,y:r.y+(r.top?16:14),h:r.top?2.9:2.0});
   }
-  const wl=document.createElement("div"); wl.className="wall3d"; wl.innerHTML=`<div><b id="stWait">0</b>대기</div><div><b id="stRun">0</b>진행</div><div><b id="stRev">0</b>검수</div><div><b id="stDone">0</b>오늘 완료</div>`;
+  const wl=document.createElement("div"); wl.className="wall3d"; wl.innerHTML=`<div class="wtitle">📋 태스크 보드</div><div class="wstats"><div><b id="stWait">0</b>대기</div><div><b id="stRun">0</b>진행</div><div><b id="stRev">0</b>검수</div><div><b id="stDone">0</b>오늘 완료</div></div><ul id="stTasks"></ul>`;
   $("#ov").appendChild(wl); G.signs.push({el:wl,...G.wallAnchor,center:true});
   const mb=document.createElement("div"); mb.className="mail3d"; mb.innerHTML=`📥 <span id="mailCount">0</span>`;
   $("#ov").appendChild(mb); G.signs.push({el:mb,...G.mailAnchor,center:true});
@@ -716,7 +930,7 @@ const MAILSPOT=()=>({x:(G.mailAnchor?.x||580)-30,y:(G.mailAnchor?.y||180)+24});
 function pose(c,t,dt){
   if(!c.v) return;
   const {g,body,legL,legR,armL,armR}=c.v;
-  g.position.set(c.x*U,0.3,c.y*U);
+  g.position.set(c.x*U,0.3,c.y*U-(G.theme==="cozy"&&!c.moving&&!c.isMe&&DESK[c.id]&&Math.hypot(c.x-seatOf(c.id).x,c.y-seatOf(c.id).y)<3?0.6:0));
   const seated=!c.isMe&&!c.moving&&DESK[c.id]&&Math.hypot(c.x-seatOf(c.id).x,c.y-seatOf(c.id).y)<3;
   let dir=c.dir; if(seated) dir=0;
   let d=dir-g.rotation.y; while(d>Math.PI)d-=Math.PI*2; while(d<-Math.PI)d+=Math.PI*2; g.rotation.y+=d*Math.min(1,dt*12);
@@ -730,7 +944,7 @@ function pose(c,t,dt){
 function placeLabels(){
   const st=$("#stage"), W2=st.clientWidth, H2=st.clientHeight;
   for(const c of Object.values(CH)){
-    const p=project(c.x,c.y,4.6);
+    const p=project(c.x,c.y,G.theme==="cozy"?6.9:4.6);
     c.lbl.style.transform=`translate(${p.x}px,${p.y}px) translate(-50%,-100%)`;
     c.lbl.style.zIndex=Math.round(p.y);
     c.lbl.style.display=(p.x<-80||p.x>W2+80||p.y<-20||p.y>H2+60)?"none":"";
@@ -766,6 +980,9 @@ function updateWall(){
   const doneToday=tasks.filter(t=>t.status==="완료"&&(t.log||[]).some(l=>String(l.t||"").startsWith(today()))).length;
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
   set("stWait",cnt("대기")+S.inbox.length); set("stRun",cnt("진행")); set("stRev",cnt("검수")); set("stDone",doneToday); set("mailCount",S.inbox.length);
+  const tl=document.getElementById("stTasks");
+  if(tl){const act=tasks.filter(t=>t.status==="진행"||t.status==="검수").slice(0,3);
+    tl.innerHTML=act.map(t=>`<li><span class="st ${t.status==="검수"?"rev":""}">${esc(t.status==="검수"?"검수 중":"진행 중")}</span>${esc(t.title)}</li>`).join("")||"<li class=\"none\">진행 중인 업무 없음</li>"}
   const me=CH.ceo; if(me){const held=cnt("보류"); setBubble(me,held?`확인할 일 ${held}건`:"",held?"alert":"")}
 }
 function cardHTML(t){
@@ -1009,9 +1226,12 @@ function rotate(dir){G.yawT+=dir*Math.PI/4}
 function setPixel(n){G.pixel=n;$("#camPix").textContent="▦ "+n;try{localStorage.setItem("aiOfficePixel",n)}catch(_){}fit()}
 $("#camL").onclick=()=>rotate(-1); $("#camR").onclick=()=>rotate(1);
 $("#camIn").onclick=()=>G.zoomT=Math.min(3.2,G.zoomT*1.25); $("#camOut").onclick=()=>G.zoomT=Math.max(.8,G.zoomT/1.25);
-$("#camFollow").onclick=()=>{G.follow=!G.follow;$("#camFollow").classList.toggle("on",G.follow);if(G.follow&&G.zoomT<1.8)G.zoomT=2.2;if(!G.follow)G.zoomT=1.22};
+$("#camFollow").onclick=()=>{G.follow=!G.follow;$("#camFollow").classList.toggle("on",G.follow);if(G.follow&&G.zoomT<1.8)G.zoomT=2.2;if(!G.follow)G.zoomT=G.theme==="cozy"?1.12:1.22};
 $("#camPix").onclick=()=>setPixel(G.pixel>=4?1:G.pixel+1);
-$("#camReset").onclick=()=>{G.yawT=-0.32;G.zoomT=1.22;G.follow=false;$("#camFollow").classList.remove("on")};
+$("#camTheme").textContent=G.theme==="cozy"?"🎨 픽셀로":"🎨 아기자기로";
+$("#camTheme").onclick=()=>{try{localStorage.setItem("aiOfficeTheme",G.theme==="cozy"?"pixel":"cozy")}catch(_){}location.reload()};
+if(G.theme==="cozy") $("#stage").classList.add("cozy");
+$("#camReset").onclick=()=>{G.yawT=-0.32;G.zoomT=G.theme==="cozy"?1.12:1.22;G.follow=false;$("#camFollow").classList.remove("on")};
 
 const KEYMAP={ArrowUp:"ArrowUp",ArrowDown:"ArrowDown",ArrowLeft:"ArrowLeft",ArrowRight:"ArrowRight",w:"w",a:"a",s:"s",d:"d",W:"w",A:"a",S:"s",D:"d"};
 document.addEventListener("keydown",e=>{
