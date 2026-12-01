@@ -20,17 +20,47 @@
   #ai-err { position: absolute; right: 12px; top: 10px; z-index: 2; max-width: 420px; margin: 0; padding: 6px 10px; font-size: 13px;
     background: #FDE7EA; color: var(--ask); border: 1px solid #F5C2CA; border-radius: 4px; }
   #ai-err[hidden] { display: none; }
-  #ai-modal { position: fixed; inset: 0; z-index: 10; background: rgba(20, 30, 25, .45); display: flex; align-items: center; justify-content: center; padding: 16px; }
-  #ai-modal[hidden] { display: none; }
-  #ai-modal .sheet { background: #fff; border-radius: 10px; padding: 20px; width: min(460px, 100%); box-shadow: 0 10px 30px rgba(0,0,0,.2); }
-  #ai-modal h2 { margin: 0 0 8px; font-size: 17px; }
-  #ai-modal label { display: block; font-weight: 700; font-size: 13px; margin: 12px 0 4px; }
-  #ai-modal input[type=text], #ai-modal input[type=password] { width: 100%; font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; }
-  #ai-modal .small { font-size: 12.5px; color: var(--ink3); margin: 6px 0 0; }
-  #ai-modal .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
-  #ai-modal .row button { min-height: 36px; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--line); background: #fff; font-weight: 600; cursor: pointer; }
-  #ai-modal .row .go { background: #27AE60; color: #fff; border-color: #1E8E4E; }
-  #ai-msg { color: var(--ask); font-size: 13px; min-height: 1em; margin: 8px 0 0; }
+  #ai-board { position: fixed; inset: 0; z-index: 9; background: rgba(20, 30, 25, .35); display: flex; justify-content: flex-end; }
+  #ai-board[hidden] { display: none; }
+  #ai-board .drawer { width: min(980px, 100%); height: 100%; background: var(--stage); display: flex; flex-direction: column; box-shadow: -8px 0 24px rgba(0,0,0,.15); }
+  #ai-board header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  #ai-board header h2 { margin: 0; font-size: 16px; font-weight: 800; }
+  #ai-board header p { margin: 0; font-size: 12.5px; color: var(--ink3); }
+  #ai-board header button { margin-left: auto; min-height: 32px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font-weight: 600; cursor: pointer; }
+  #ai-cols { flex: 1; overflow: auto; display: grid; grid-template-columns: repeat(6, minmax(150px, 1fr)); gap: 10px; padding: 14px 16px; align-items: start; }
+  .col h3 { margin: 0 0 8px; font-size: 13px; font-weight: 800; color: var(--ink2); }
+  .col h3 small { font-weight: 600; color: var(--ink3); }
+  .col .none { margin: 0; font-size: 12.5px; color: var(--ink3); padding: 10px; border: 1px dashed var(--line); border-radius: 6px; text-align: center; }
+  .k { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid #9AA5A0; border-radius: 6px; margin-bottom: 8px; font-size: 13px; }
+  .k.inbox { border-left-color: #C2410C; } .k.wait { border-left-color: #9AA5A0; } .k.work { border-left-color: var(--work); }
+  .k.ask { border-left-color: var(--ask); background: #FFF8F9; } .k.done { opacity: .8; }
+  .k summary { list-style: none; cursor: pointer; padding: 8px 10px; display: grid; gap: 2px; }
+  .k summary::-webkit-details-marker { display: none; }
+  .k .kid { font: 11px var(--mono); color: var(--ink3); }
+  .k b { font-weight: 700; line-height: 1.35; }
+  .k .meta { font-size: 12px; color: var(--ink3); }
+  .k .q { font-size: 12.5px; color: var(--ask); font-weight: 700; }
+  .k .rep, .k .small { margin: 0; padding: 0 10px 8px; font-size: 12.5px; color: var(--ink2); }
+  .k ul, .k ol { margin: 0; padding: 0 10px 8px 26px; font-size: 12px; color: var(--ink2); }
+  .k .lg { list-style: none; padding-left: 10px; } .k .lg time { font-family: var(--mono); color: var(--ink3); margin-right: 4px; }
+  #ai-order textarea { width: 100%; min-height: 110px; font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; resize: vertical; }
+  #ai-order select, #ai-order input[type=date] { width: 100%; font: inherit; font-size: 15px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .ai-g3 { display: grid; grid-template-columns: 2fr 1.2fr 1fr; gap: 8px; }
+  #ai-order .sheet { width: min(580px, 100%); }
+  #ai-toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 20; padding: 10px 16px; background: var(--ink); color: #fff; border-radius: 8px; font-size: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.2); }
+  #ai-toast[hidden] { display: none; }
+  @media (max-width: 900px) { #ai-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ai-g3 { grid-template-columns: 1fr; } }
+  #ai-modal, #ai-order { position: fixed; inset: 0; z-index: 10; background: rgba(20, 30, 25, .45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  #ai-modal[hidden], #ai-order[hidden] { display: none; }
+  #ai-modal .sheet, #ai-order .sheet { background: #fff; border-radius: 10px; padding: 20px; width: min(460px, 100%); box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+  #ai-modal h2, #ai-order h2 { margin: 0 0 8px; font-size: 17px; }
+  #ai-modal label, #ai-order label { display: block; font-weight: 700; font-size: 13px; margin: 12px 0 4px; }
+  #ai-modal input[type=text], #ai-modal input[type=password], #ai-order input[type=text] { width: 100%; font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; }
+  #ai-modal .small, #ai-order .small { font-size: 12.5px; color: var(--ink3); margin: 6px 0 0; }
+  #ai-modal .row, #ai-order .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+  #ai-modal .row button, #ai-order .row button { min-height: 36px; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--line); background: #fff; font-weight: 600; cursor: pointer; }
+  #ai-modal .row .go, #ai-order .row .go { background: #27AE60; color: #fff; border-color: #1E8E4E; }
+  #ai-msg, #ai-omsg { color: var(--ask); font-size: 13px; min-height: 1em; margin: 8px 0 0; }
 </style>
 </head>
 <body>
@@ -40,8 +70,8 @@
   <p id="summary" aria-live="polite"></p>
   <span id="demo" data-i18n="demo" hidden>데모 데이터</span>
   <nav class="ai-bar" aria-label="AI 오피스 메뉴">
-    <a id="ai-open" href="업무보드.html">📋 업무 보드</a>
-    <a href="업무보드.html#order" class="primary">✍️ 업무 지시</a>
+    <button type="button" id="ai-open">📋 업무 보드</button>
+    <button type="button" id="ai-orderbtn" class="primary">✍️ 업무 지시</button>
     <a href="https://shimhuncheol.github.io/portfolio/" target="_blank" rel="noopener">🖼️ 작품집</a>
     <button type="button" id="ai-folder">📂 내 폴더 연결</button>
     <button type="button" id="ai-gh">🔗 GitHub 연결</button>
@@ -85,6 +115,35 @@
     </div>
   </div>
 </div>
+
+<div id="ai-board" hidden role="dialog" aria-modal="true" aria-labelledby="ai-bt">
+  <div class="drawer">
+    <header><div><h2 id="ai-bt">📋 업무 보드</h2><p>카드를 누르면 진행 기록과 결과물이 펼쳐집니다.</p></div><button type="button" id="ai-bclose">닫기</button></header>
+    <div id="ai-cols"></div>
+  </div>
+</div>
+
+<div id="ai-order" hidden role="dialog" aria-modal="true" aria-labelledby="ai-ot">
+  <div class="sheet">
+    <h2 id="ai-ot">✍️ 업무 지시</h2>
+    <p class="small">지시서는 업무요청함에 들어가고, 비서실장이 담당 부서에 나눠 줍니다.</p>
+    <label for="ai-otitle">업무 제목</label>
+    <input id="ai-otitle" type="text" placeholder="예: 다음 주 NotebookLM 교원 연수 자료 만들기" autocomplete="off">
+    <div class="ai-g3">
+      <div><label for="ai-oteam">담당 부서</label><select id="ai-oteam"></select></div>
+      <div><label for="ai-odue">마감일</label><input id="ai-odue" type="date"></div>
+      <div><label for="ai-opri">중요도</label><select id="ai-opri"><option>보통</option><option>높음</option><option>낮음</option></select></div>
+    </div>
+    <label for="ai-obody">자세한 내용</label>
+    <textarea id="ai-obody" placeholder="대상, 분량·시간, 형식, 꼭 들어갈 내용을 적어 주세요."></textarea>
+    <p id="ai-omsg"></p>
+    <div class="row">
+      <button type="button" id="ai-ocancel">취소</button>
+      <button type="button" id="ai-osend" class="go">📮 지시하기</button>
+    </div>
+  </div>
+</div>
+<div id="ai-toast" role="status" hidden></div>
 
 <script src="오피스화면/ai-adapter.js"></script>
 <script src="오피스화면/i18n.js"></script>

@@ -22,6 +22,10 @@
       for (let i = 0; i < parts.length; i++) { const last = i === parts.length - 1;
         if (last && !dir) return h.getFileHandle(parts[i]); h = await h.getDirectoryHandle(parts[i]); } return h; };
     return { kind: "folder", label: "내 폴더 · " + root.name, every: 3000,
+      async write(path, text) {
+        if (await root.queryPermission({ mode: "readwrite" }) !== "granted" && await root.requestPermission({ mode: "readwrite" }) !== "granted") throw new Error("쓰기 권한이 없어요");
+        const parts = path.split("/"); let d = root; for (const n of parts.slice(0, -1)) d = await d.getDirectoryHandle(n, { create: true });
+        const w = await (await d.getFileHandle(parts[parts.length - 1], { create: true })).createWritable(); await w.write(text); await w.close(); },
       async read(p) { return (await (await get(p)).getFile()).text(); },
       async list(p) { const d = await get(p, true), out = []; for await (const [n, h] of d.entries()) if (h.kind === "file") out.push(n); return out; } };
   }
@@ -31,6 +35,11 @@
       headers: { Authorization: `Bearer ${token}`, Accept: accept || "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" } });
       if (!r.ok) { const e = new Error("GitHub " + r.status); e.status = r.status; throw e; } return r; };
     return { kind: "github", label: "GitHub · " + repo, every: 20000,
+      async write(path, text) { const bytes = new TextEncoder().encode(text); let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
+        const r = await fetch(`https://api.github.com/repos/${repo}/contents/${enc(path)}`, { method: "PUT",
+          headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+          body: JSON.stringify({ message: "업무 요청: " + path.split("/").pop(), content: btoa(bin), branch: "main" }) });
+        if (!r.ok) { const e = new Error("GitHub " + r.status); e.status = r.status; throw e; } },
       async read(p) { return (await api(`contents/${enc(p)}?ref=main`, "application/vnd.github.raw+json")).text(); },
       async list(p) { const j = await (await api(`contents/${enc(p)}?ref=main`)).json(); return (Array.isArray(j) ? j : []).filter(x => x.type === "file").map(x => x.name); } };
   }
@@ -79,6 +88,7 @@
     });
   }
 
+  let last = null;
   let src = null, cache = null, lastAt = 0, err = "", pendingFolder = null;
   // 처음 열 때: 저장해 둔 GitHub 연결 → 기억해 둔 폴더(업무 보드와 같이 씀) → 미리보기 순서
   const ready = (async () => {
@@ -89,7 +99,7 @@
       if (await h.queryPermission({ mode: "read" }) === "granted") src = folderSource(h); else pendingFolder = h; } catch {}
   })();
   async function loadData() {
-    if (!src) return { company: DEMO.company, board: DEMO.board, status: DEMO.status, demo: true };
+    if (!src) return { company: DEMO.company, board: DEMO.board, status: DEMO.status, inbox: [{ name: "demo.md", title: "학부모 상담 안내문", team: "행정문서팀", due: "" }], demo: true };
     if (cache && Date.now() - lastAt < src.every) return cache;
     const D = { company: null, board: null, status: {}, demo: false };
     try {
@@ -98,6 +108,11 @@
       for (const n of await src.list("office/status")) if (n.endsWith(".json")) {
         try { const j = JSON.parse(await src.read("office/status/" + n)); D.status[j.id || n.slice(0, -5)] = j; } catch {}
       }
+      D.inbox = [];
+      try { for (const n of (await src.list("업무요청함")).filter(n => /\.md$/i.test(n)).sort()) {
+        const t = await src.read("업무요청함/" + n);
+        D.inbox.push({ name: n, title: ((t.match(/^#\s*(?:업무\s*요청\s*:\s*)?(.+)$/m) || [, n.replace(/\.md$/i, "")])[1]).trim(),
+          team: ((t.match(/담당 희망:\s*(.+)/) || [, ""])[1]).trim(), due: ((t.match(/마감:\s*(\d{4}-\d{2}-\d{2})/) || [, ""])[1]) }); } } catch {}
       err = ""; cache = D; lastAt = Date.now();
     } catch (e) {
       err = e.status === 401 || e.status === 403 ? "GitHub 토큰이 맞지 않거나 권한이 부족해요 — 🔗 GitHub 연결에서 다시 넣어 주세요."
@@ -114,7 +129,7 @@
     if (u.endsWith("/api/config")) return new Response(JSON.stringify({ lang: "ko" }), { headers: { "content-type": "application/json" } });
     if (u.endsWith("/api/office")) {
       await ready;
-      const D = await loadData();
+      const D = await loadData(); last = D;
       renderConn(D);
       return new Response(JSON.stringify({ version: 1, now: new Date().toISOString(), hooks: true, demo: !!D.demo, people: toPeople(D) }),
                           { headers: { "content-type": "application/json" } });
@@ -129,9 +144,53 @@
     el.textContent = src ? src.label : "미리보기(예시 데이터)";
     el.className = "ai-conn " + (src ? src.kind : "demo");
     const n = $("ai-err"); if (n) { n.textContent = err; n.hidden = !err; }
-    const done = D.board && D.board.tasks ? D.board.tasks.filter(t => t.status !== "완료").length : 0;
-    const b = $("ai-open"); if (b) b.textContent = `📋 업무 보드 (${done})`;
+    const open = (D.board && D.board.tasks ? D.board.tasks.filter(t => t.status !== "완료").length : 0) + (D.inbox || []).length;
+    const b = $("ai-open"); if (b) b.textContent = `📋 업무 보드 ${open ? "(" + open + ")" : ""}`;
+    if (!$("ai-board").hidden) drawBoard();
   }
+
+  // ---------- 업무 보드 ----------
+  const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const COLS = [["접수", "inbox"], ["대기", "wait"], ["진행", "work"], ["검수", "work"], ["보류", "ask"], ["완료", "done"]];
+  function teamName(D, id) { const s = ((D.company && D.company.staff) || []).find(x => x.id === id); return s ? `${s.name} · ${s.dept}` : (id || ""); }
+  function drawBoard() {
+    const D = last; if (!D) return;
+    const tasks = (D.board && D.board.tasks) || [], box = $("ai-cols");
+    box.innerHTML = COLS.map(([st, tone]) => {
+      const items = st === "접수" ? (D.inbox || []).map(x => ({ id: "📮", title: x.title, team: x.team || "자동 배정", due: x.due, inbox: true }))
+        : tasks.filter(t => t.status === st).slice().reverse();
+      const cards = items.map(t => {
+        const lg = (t.log || []).slice(-4).map(l => `<li><time>${esc(String(l.t || "").slice(5, 16))}</time> ${esc(l.who)} — ${esc(l.msg)}</li>`).join("");
+        const out = (t.outputs || []).map(o => `<li>${esc(o)}</li>`).join("");
+        return `<details class="k ${tone}"><summary><span class="kid">${esc(t.id)}</span><b>${esc(t.title)}</b>
+          <span class="meta">${esc(t.inbox ? t.team : teamName(D, t.team))}${t.due && t.due !== "없음" ? " · 마감 " + esc(t.due) : ""}</span>
+          ${t.question ? `<span class="q">❓ ${esc(t.question)}</span>` : ""}</summary>
+          ${t.inbox ? `<p class="small">지시서가 업무요청함에 있어요. Claude Code에서 <code>/work</code> 하면 접수됩니다.</p>` : ""}
+          ${t.report ? `<p class="rep">${esc(t.report)}</p>` : ""}${out ? `<ul class="out">${out}</ul>` : ""}${lg ? `<ol class="lg">${lg}</ol>` : ""}</details>`;
+      }).join("") || `<p class="none">없음</p>`;
+      return `<section class="col"><h3>${st} <small>${items.length}</small></h3>${cards}</section>`;
+    }).join("");
+  }
+  // ---------- 업무 지시 ----------
+  function fillTeams() { const D = last || {}; const staff = ((D.company && D.company.staff) || DEMO.company.staff).filter(s => s.id !== "chief" && s.id !== "qa");
+    $("ai-oteam").innerHTML = `<option value="">자동 배정</option>` + staff.map(s => `<option>${esc(s.dept)}</option>`).join(""); }
+  async function submitOrder() {
+    const title = $("ai-otitle").value.trim(), body = $("ai-obody").value.trim(), msg = $("ai-omsg");
+    if (!title) { msg.textContent = "업무 제목을 적어 주세요."; $("ai-otitle").focus(); return; }
+    const d = new Date(), p = n => String(n).padStart(2, "0");
+    const now = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    const md = `# 업무 요청: ${title}\n\n- 요청일: ${now}\n- 담당 희망: ${$("ai-oteam").value || "자동 배정"}\n- 마감: ${$("ai-odue").value || "없음"}\n- 중요도: ${$("ai-opri").value}\n\n## 내용\n${body || "(추가 설명 없음)"}\n`;
+    if (!src) { msg.textContent = "지금은 미리보기예요. 📂 내 폴더 연결이나 🔗 GitHub 연결을 먼저 해 주세요."; return; }
+    const stamp = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+    const safe = title.replace(/[\\/:*?"<>|#%]/g, "").replace(/\s+/g, "_").slice(0, 30);
+    $("ai-osend").disabled = true; msg.textContent = "보내는 중…";
+    try { await src.write(`업무요청함/${stamp}_${safe}.md`, md); cache = null;
+      $("ai-order").hidden = true; ["ai-otitle", "ai-obody", "ai-odue"].forEach(id => $(id).value = "");
+      toast(src.kind === "github" ? "📮 업무요청함에 넣었어요. Claude Code에서 /work 하면 처리됩니다." : "📮 업무요청함에 넣었어요. Claude Code에 /work 를 입력하세요.");
+    } catch (e) { msg.textContent = e.status === 403 || e.status === 401 ? "토큰에 쓰기 권한(Contents: Read and write)이 없어요." : "저장하지 못했어요. 연결을 확인해 주세요."; }
+    finally { $("ai-osend").disabled = false; }
+  }
+  function toast(t) { const n = $("ai-toast"); n.textContent = t; n.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => n.hidden = true, 5000); }
   function useSource(s) { src = s; cache = null; lastAt = 0; err = ""; }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -150,6 +209,12 @@
     }
     $("ai-gh").onclick = () => { $("ai-repo").value = store.get("ghRepo") || "shimhuncheol/ai-office-work"; $("ai-token").value = ""; $("ai-modal").hidden = false; $("ai-token").focus(); };
     $("ai-cancel").onclick = () => { $("ai-modal").hidden = true; };
+    $("ai-open").onclick = () => { $("ai-board").hidden = false; drawBoard(); };
+    $("ai-bclose").onclick = () => { $("ai-board").hidden = true; };
+    $("ai-orderbtn").onclick = () => { fillTeams(); $("ai-omsg").textContent = src ? "" : "지금은 미리보기예요. 먼저 📂 내 폴더 연결이나 🔗 GitHub 연결을 해 주세요."; $("ai-order").hidden = false; $("ai-otitle").focus(); };
+    $("ai-ocancel").onclick = () => { $("ai-order").hidden = true; };
+    $("ai-osend").onclick = submitOrder;
+    document.addEventListener("keydown", e => { if (e.key === "Escape") ["ai-board", "ai-order", "ai-modal"].forEach(id => $(id).hidden = true); });
     $("ai-forget").onclick = () => { store.del("ghToken"); location.reload(); };
     $("ai-save").onclick = () => {
       const r = $("ai-repo").value.trim(), t = $("ai-token").value.trim() || store.get("ghToken") || "";
