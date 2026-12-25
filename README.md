@@ -11,8 +11,9 @@ Claude Code에서 실제로 일하는 상태에 따라 사무실을 걸어 다�
 - **🔗 GitHub 연결** — 다른 컴퓨터에서 비공개 업무 저장소를 토큰으로 연결해 진행 상황 보기·업무 지시
 - 방향키·WASD로 대표 캐릭터를 움직이고, 직원 옆에서 Space로 말을 걸 수 있어요.
 - **🖼️ 전시실** — 사무실 맨 아래에 작품집(https://shimhuncheol.github.io/portfolio/)의 작품이 액자로 걸려 있어요. 작품집 저장소의 `works.json`을 읽어 오므로, 작품집에 작품이 추가되면 전시실에도 저절로 걸립니다. 액자 앞에서 Space(또는 클릭)로 작품을 열 수 있어요.
+- **📊 대시보드** — https://shimhuncheol.github.io/ai-office/dashboard/ 에서 일정·할 일·결재를 한 화면으로 봅니다. 처음 열면 가상의 예시 자료만 보이고, 대표가 자기 비공개 저장소를 연결해야 실제 자료가 보입니다. 글꼴은 Pretendard(SIL OFL 1.1, `dashboard/fonts/Pretendard-LICENSE.txt`)입니다.
 
-이 저장소에는 **화면(index.html)만** 있습니다. 업무 기록·결과물은 비공개 저장소에 따로 보관합니다.
+이 저장소에는 **화면(index.html, dashboard/)만** 있습니다. 업무 기록·결과물은 비공개 저장소에 따로 보관합니다.
 토큰은 브라우저 안에만 저장되고 GitHub API 말고는 어디로도 보내지 않습니다.
 
 만든 사람: 심훈철 · Claude와 함께 만듦
