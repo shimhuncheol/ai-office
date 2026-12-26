@@ -304,6 +304,9 @@ html:has(#notice:not([hidden])){scroll-padding-top:130px}
 .cha li{display:flex;justify-content:space-between;gap:10px;font-size:14px}
 .cha small{display:block;color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums}
 .cha .dd{flex:none;color:var(--sub);font-size:12px;font-weight:600;line-height:21px;font-variant-numeric:tabular-nums}
+.cha .dd.on{color:var(--ink)}
+#company .cha{max-height:292px}
+.cha li.past{color:var(--sub)}
 .cha-f{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;justify-content:space-between;border-top:1px solid #F3F4F6;padding-top:6px}
 .cha-f span{display:flex;gap:12px}
 .works{max-height:430px;overflow-y:auto;position:relative}
@@ -537,6 +540,7 @@ dialog[open]{display:flex;flex-direction:column}
           <div class="faces" id="filters" role="group" aria-label="담당으로 거르기"></div>
           <ul class="todos" id="todos"></ul>
           <details class="fold" id="todo-done" hidden><summary></summary><ul></ul></details>
+          <details class="fold" id="company" hidden><summary></summary><div></div></details>
           <details class="fold" id="chagok" hidden><summary></summary><div></div></details>
         </section>
         <section class="panel" id="panel-schedule" aria-labelledby="h-sch">
@@ -714,7 +718,7 @@ const emptyData = () => ({
   schedule: [], tasks: [], projects: [],
   team: Object.fromEntries(TEAM.map(t => [t.id, { on: true, model: 'inherit', effort: '' }])),
   approvals: {}, decisions: {}, inbox: {}, log: [],
-  daily: [], reviews: [], news: [], works: [], drafts: {}, chagok: null
+  daily: [], reviews: [], news: [], works: [], drafts: {}, chagok: null, office: null
 });
 
 function sampleData(today) {
@@ -862,6 +866,8 @@ function sampleData(today) {
   ].map(r => ({ ...r, checkedAt: '' }));
   D.news = [1, 2, 3].map(i => ({ id: 'n' + i, title: '예시 소식 제목이 여기에 나옵니다', source: `예시 출처 ${i}`, date: ymd(addDays(today, -i)) }));
   D.works = [['예시 작품 이름 1', '웹앱'], ['예시 작품 이름 2', '연수 자료'], ['예시 작품 이름 3', '영상']].map(([title, kind], i) => ({ id: 'w' + i, title, kind, date: ymd(addDays(today, -7 * (i + 1))) }));
+  D.office = { at: td + 'T08:50:00', tasks: [['E-4', '겨울 연수 안내 페이지 만들기', 'webapp', '진행', 1, 0], ['E-3', '연수 홍보 영상 15초로 줄이기', 'media', '보류', 1, 0], ['E-2', '연구모임 신청서 양식 정리', 'admin', '검수', 2, 0], ['E-1', '모둠 활동지 글꼴 바꾸기', 'training', '완료', 3, 1]]
+    .map(([id, title, team, status, a, b]) => ({ id, title, team, status, requested: ymd(addDays(today, -a)) + 'T15:10:00', updated: ymd(addDays(today, -b)) + 'T08:40:00', due: '' })) };
   D.chagok = { at: td + 'T08:20:00', items: [['정보 보안 점검표 제출', 'deadline', on(6), '16:00'], ['교실 비품 수량 회신', 'deadline', nth(5), ''], ['학년 협의회', 'event', nth(2), '15:00'], ['학급 게시판 바꾸기', 'etc', '', '']].map(([title, type, date, time]) => ({ title, type, date, end: '', time, repeat: '', until: '', doneDates: [] })) };
   D.inbox['m-예시1'] = { id: 'm-예시1', at: yd + 'T08:44:00', text: '연구모임 신청서 초안을 오늘 안에 부탁합니다.', status: 'taken', takenAt: yd + 'T08:50:00' };
   return D;
@@ -869,7 +875,7 @@ function sampleData(today) {
 
 /* ---------- 저장: 읽기와 쓰기는 모두 여기로 ---------- */
 // 예시용(이 브라우저)과 내 자료용(비공개 저장소)이 같은 이름의 함수를 갖는다
-const SAMPLE_VER = 3; // 예시 내용을 고치면 올린다. 전에 저장된 예시를 새로 만든다
+const SAMPLE_VER = 4; // 예시 내용을 고치면 올린다. 전에 저장된 예시를 새로 만든다
 const sampleStore = {
   ready: true, phase: '', bad: new Set(), skips: new Map(), lost: [], lostApprovals: 0,
   get key() { return 't004.v1' + (MODE === 'empty' ? '.empty' : '') + (AT ? '.at' : ''); },
@@ -977,6 +983,7 @@ const stamp = v => { // 날짜 꼴이 아니면 버린다. 브라우저는 '시�
 };
 const list = v => (Array.isArray(v) ? v : v == null ? [] : [v]);
 const teamOf = (v, other) => Object.hasOwn(MATE, str(v)) ? v : other;
+const STEP = ['보류', '진행', '검수', '대기', '확인 필요', '완료']; // 회사 업무의 상태. 보이는 순서
 const TEAM0 = { on: true, model: 'inherit', effort: '' };
 const TIDY = {
   schedule: x => stamp(x.at) && { ...x, id: str(x.id), at: stamp(x.at), until: stamp(x.until), tag: str(x.tag) || '일정', title: str(x.title) },
@@ -984,6 +991,7 @@ const TIDY = {
   projects: x => str(x.id) && { ...x, id: str(x.id), name: str(x.name) || '이름 없는 프로젝트', team: teamOf(x.team, 'me'), due: stamp(x.due) },
   daily: x => stamp(x.date) && { ...x, date: stamp(x.date).slice(0, 10), title: str(x.title), ready: x.ready === true, reserved: x.reserved === true, postedAt: stamp(x.postedAt), commentAt: stamp(x.commentAt) },
   reviews: x => str(x.id) && { ...x, id: str(x.id), kind: x.kind === '메일' ? '메일' : '문서', team: teamOf(x.team, 'chief'), title: str(x.title) || '제목 없는 자료', at: stamp(x.at), body: str(x.body), checkedAt: stamp(x.checkedAt) },
+  office: x => str(x.id) && { id: str(x.id), title: str(x.title) || '제목 없는 업무', team: teamOf(x.team, ''), status: STEP.includes(x.status) ? x.status : '확인 필요', requested: stamp(x.requested), updated: stamp(x.updated), due: stamp(x.due) },
   news: x => str(x.title) && { ...x, title: str(x.title), source: str(x.source), date: stamp(x.date) },
   log: x => stamp(x.at) && teamOf(x.team) && ['start', 'done', 'report', 'approval'].includes(x.type) && { ...x, at: stamp(x.at), task: str(x.task), text: str(x.text) },
   approvals: (x, id) => ({ ...x, id, team: teamOf(x.team, ''), risk: list(x.risk).map(str).filter(Boolean), due: stamp(x.due), title: str(x.title) || '제목 없는 안건', summary: str(x.summary), source: str(x.source), status: str(x.status) || 'waiting',
@@ -1010,7 +1018,7 @@ const boxFile = (box, id) => `data/${box}/${id}.json`;
 const readQueue = repo => { const q = json(shelf.get('sessionStorage', QUEUE)); return isObj(q) && q.repo === repo ? list(q.ops).filter(o => isObj(o) && Object.hasOwn(KIND, str(o.k)) && str(o.id) && (!KIND[o.k].box || (FILE_ID.test(o.id) && isObj(o.value)))) : []; };
 
 function liveStore() {
-  const root = `/repos/${conn.repo}`, FIXED = ['schedule', 'tasks', 'projects', 'daily', 'reviews', 'news', 'team'].map(x => `data/${x}.json`);
+  const root = `/repos/${conn.repo}`, FIXED = ['schedule', 'tasks', 'projects', 'daily', 'reviews', 'news', 'team', 'office'].map(x => `data/${x}.json`);
   const own = new Map(), got = new Map(), docs = new Map(); // own: 내가 방금 쓴 파일, got: 받다가 멈춘 내용, docs: 원문
   let token = conn.token, branch = '', repoAt = 0, etag = '', listing = new Map(), tree = new Map(), snap = new Map(), queue = readQueue(conn.repo);
   let fails = 0, last = null, halt = null, rest = 0, okAt = null, job = null, again = false, timer = 0, over = false, phase = 'load', sig = '';
@@ -1120,7 +1128,7 @@ function liveStore() {
   function open(path, sha, text) {
     if (path.endsWith('.jsonl')) return text === null ? { sha, bad: true } : { sha, value: text.split('\n').map(x => x.trim()).filter(Boolean).map(json) };
     const v = text === null ? undefined : json(text);
-    return (FIXED.includes(path) && path !== 'data/team.json' ? Array.isArray(v) : isObj(v)) ? { sha, value: v } : { sha, bad: true };
+    return (FIXED.includes(path) && !/\/(team|office)\.json$/.test(path) ? Array.isArray(v) : isObj(v) && (path !== 'data/office.json' || Array.isArray(v.tasks))) ? { sha, value: v } : { sha, bad: true };
   }
   async function pull() {
     await check(); await look();
@@ -1241,6 +1249,7 @@ function liveStore() {
     for (const [path, f] of snap) if (f.bad) me.bad.add(path);
     me.lostApprovals = me.lost.filter(p => p.startsWith('data/approvals/') && !tree.has(p.replace('approvals', 'decisions'))).length;
     for (const k of ['schedule', 'tasks', 'projects', 'daily', 'reviews', 'news']) D[k] = rows(`data/${k}.json`, value(`data/${k}.json`, []), TIDY[k]);
+    const office = value('data/office.json', null); if (office) D.office = { at: stamp(office.at), tasks: rows('data/office.json', office.tasks, TIDY.office) };
     const team = value('data/team.json', {});
     for (const t of TEAM) { const v = isObj(team[t.id]) ? team[t.id] : {}; D.team[t.id] = { on: v.on !== false, model: str(v.model) || 'inherit', effort: str(v.effort) }; }
     for (const [path, f] of snap) {
@@ -1299,6 +1308,7 @@ function deadlines() {
   state.tasks.filter(t => !t.done && t.due).forEach(t => push(t.due, t.title, 1));
   state.projects.forEach(p => { const m = state.tasks.filter(t => t.project === p.id); if (p.due && !(m.length && m.every(t => t.done))) push(p.due, p.name, 2); });
   waiting().forEach(a => a.due && push(a.due, a.title, 3));
+  (state.office?.tasks || []).filter(x => x.status !== '완료' && x.due).forEach(x => push(x.due, x.title, 3.5));
   chagokRows().filter(x => x.type === 'deadline' && x.last).forEach(x => push(x.last + (x.time ? 'T' + x.time : ''), x.title, 4));
   list.sort((a, b) => a.at - b.at || a.order - b.order);
   const t = now();
@@ -1581,10 +1591,10 @@ function refuse(text, err) {
 
 /* ---------- 마감 · 일정 ---------- */
 function renderDeadline() {
-  const { next, late } = deadlines(), gap = store.ready && (['schedule', 'tasks', 'projects'].some(f => !known(f)) || store.lostApprovals > 0);
+  const { next, late } = deadlines(), gap = store.ready && (['schedule', 'tasks', 'projects', 'office'].some(f => !known(f)) || store.lostApprovals > 0);
   draw($('#deadline'), JSON.stringify([next, late, gap, ymd(now())]), () => [
     h('h2', { text: '가장 가까운 마감' }),
-    next ? [h('p', { class: 'big', text: dday(next.at) }), h('p', { class: 'what', text: next.title }), h('p', { class: 'due num', text: md(next.at) + (hasTime(next.raw) ? ` ${hm(next.at)}까지` : '까지') + (next.order === 4 ? ' · 차곡의 할 일' : '') }), gap && h('p', { class: 'due', text: '읽지 못한 자료가 있어 더 이른 마감이 있을 수 있습니다' })]
+    next ? [h('p', { class: 'big', text: dday(next.at) }), h('p', { class: 'what', text: next.title }), h('p', { class: 'due num', text: md(next.at) + (hasTime(next.raw) ? ` ${hm(next.at)}까지` : '까지') + (next.order === 4 ? ' · 차곡의 할 일' : next.order === 3.5 ? ' · 회사 업무' : '') }), gap && h('p', { class: 'due', text: '읽지 못한 자료가 있어 더 이른 마감이 있을 수 있습니다' })]
       : [h('p', { class: 'what', style: { margin: '14px 0 4px' }, text: gap ? '읽지 못함' : blank('정해진 마감 없음') }), known() && h('p', { class: 'due', text: gap ? '읽지 못한 자료가 있어 마감을 알 수 없습니다' : '할 일에 기한이 생기면 여기에 나옵니다' })],
     late > 0 && h('p', { class: 'late num', text: `기한이 지난 일 ${late}건` })
   ].flat());
@@ -1788,6 +1798,20 @@ function nextTime(x) {
 function chagokRows() {
   return (nowChagok()?.items || []).map(x => { const day = x.repeat ? nextTime(x) : x.date; return { ...x, day, last: x.repeat ? day : x.end > x.date ? x.end : x.date }; })
     .filter(x => x.day || !x.repeat).sort((a, b) => (a.last || '9').localeCompare(b.last || '9') || (a.time || '9').localeCompare(b.time || '9'));
+}
+// 회사 업무: 클로드 코드 채팅으로 시킨 일. 비서실장이 업무 보드에서 옮겨 적은 것을 읽기만 한다
+function renderCompany() {
+  const el = $('#company'), c = state.office, all = c ? c.tasks : [], late = (a, b) => b.updated.localeCompare(a.updated) || b.id.localeCompare(a.id, 'en', { numeric: true }), lost = store.skips?.get('data/office.json') || 0; el.hidden = !LIVE && !c;
+  const left = all.filter(x => x.status !== '완료').sort((a, b) => STEP.indexOf(a.status) - STEP.indexOf(b.status) || late(a, b)), past = all.filter(x => x.status === '완료').sort(late), show = [...left, ...past];
+  el.querySelector('summary').textContent = c ? `회사 업무 ${left.length}건 남음, ${past.length}건 끝남 · 읽기만` : '회사 업무 · ' + blank('아직 옮긴 기록 없음', 'office');
+  const top = el.querySelector('ul')?.scrollTop || 0, fresh = draw(el.querySelector('div'), ymd(now()) + JSON.stringify([LIVE, !!c, show, lost]), () => c ? [
+    show.length ? h('ul', { class: 'cha', tabindex: show.length > 5 && '0', 'aria-label': '회사 업무' }, show.map(x => { const end = x.status === '완료', at = parse(end ? x.updated : x.requested);
+      return h('li', { class: end ? 'past' : '' }, h('span', null, x.title, h('small', { text: [x.team ? who(x.team).role : '담당 확인 필요', x.status === '보류' && '내 확인을 기다림', x.due && !end && `마감 ${slash(parse(x.due))}`, at && `${dayWord(at)} ${end ? '마지막 기록' : '지시'}`].filter(Boolean).join(' · ') })), h('span', { class: 'dd' + (end ? '' : ' on'), text: x.status })); }))
+      : h('p', { class: 'none', text: '업무 보드에 업무 없음' }),
+    lost > 0 && h('p', { class: 'sub num', text: `읽지 못한 업무 ${lost}건` }), h('div', { class: 'cha-f' }, h('p', { class: 'sub num' }))
+  ] : [h('p', { class: 'sub', style: { margin: '4px 0 6px' }, text: '클로드 코드 채팅으로 시킨 일은 회사의 업무 보드에 적힙니다. /출근이나 /퇴근 때 제목·담당·상태·날짜만 여기로 옮겨 옵니다.' })]);
+  const ul = el.querySelector('ul'), p = el.querySelector('.cha-f p'); if (fresh && ul) ul.scrollTop = top;
+  if (p) p.textContent = (parse(c.at) ? `업무 보드 ${whenWord(parse(c.at))} 기준` : '언제 옮겼는지 알 수 없음') + ' · 다음 /출근이나 /퇴근 때 새로 옮깁니다';
 }
 function renderChagok() {
   const el = $('#chagok'), c = nowChagok(), rows = chagokRows(), here = location.origin === CHAGOK_HOME; el.hidden = !LIVE && !c;
@@ -2173,7 +2197,7 @@ mid.addEventListener('change', place); narrow.addEventListener('change', place);
 function render() {
   state = LIVE ? raw : upToNow(raw);
   const log = state.log;
-  renderTop(log); renderDeadline(); renderSchedule(); renderTeam(log); renderTodo(); renderChagok(); renderTabs(); renderFlow(log); renderOrg(log);
+  renderTop(log); renderDeadline(); renderSchedule(); renderTeam(log); renderTodo(); renderCompany(); renderChagok(); renderTabs(); renderFlow(log); renderOrg(log);
   renderProjects(); renderDaily(); renderNewsWorks(); renderDocs(); renderApprovals(); renderCharts(); renderChat(log);
 }
 place(); buildTeam(); render();
